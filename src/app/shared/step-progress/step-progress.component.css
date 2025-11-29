@@ -1,0 +1,114 @@
+.step-progress-bar {
+  background: #FFFFFF;
+  border-radius: 16px;
+  border: 1px solid #E9DCC5;
+  padding: 12px 41px;
+  min-height: 96px;
+  height: auto;
+  max-width: 896px;
+  width: 100%;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(200,190,150,0.04);
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+.step-header {
+  font-size: 14px;
+  color: #8A8A8A;
+  font-weight: 400;
+  line-height: 20px;
+  padding-top: 15px;
+}
+
+.step-bar-container {
+  position: relative;
+  background: none;
+  margin-top: 10px;
+  margin-bottom: 4px;
+  width: 100%;
+}
+
+.step-bar-bg {
+  width: 100%;
+  height: 6px;
+  background: #f5f1ed;
+  border-radius: 6px;
+  position: absolute;
+  top: 0; left: 0;
+}
+.step-bar-fill {
+  height: 6px;
+  background: #c9a86a;
+  border-radius: 6px;
+  position: absolute;
+  top: 0; left: 0;
+  transition: width 0.3s;
+}
+
+.step-tabs {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.step-tab {
+  background: #fff;
+  padding: 14px 6px 5px 6px;
+  font-size: 15px;
+  border-radius: 8px;
+  color: #8A8A8A;
+  font-weight: 400;
+  flex: 1 1 80px;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.2s, color 0.2s;
+  min-width: 80px;
+  word-break: break-word;
+}
+.step-tab.active {
+  color: #222;
+  font-weight: 500;
+}
+
+/* Tablet responsiveness */
+@media (max-width: 900px) {
+  .step-progress-bar {
+    max-width: 97vw;
+    padding: 12px 16px;
+  }
+  .step-tab, .step-tab.active {
+    font-size: 14px;
+    padding: 11px 3px 3px 3px;
+  }
+}
+
+/* Mobile responsiveness */
+@media (max-width: 600px) {
+  .step-progress-bar {
+    padding: 6px 2vw;
+    min-height: 74px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  .step-header {
+    font-size: 11px;
+    padding-top: 8px;
+  }
+  .step-bar-bg, .step-bar-fill {
+    height: 4px;
+    border-radius: 3px;
+  }
+  .step-tabs {
+    gap: 2px;
+  }
+  .step-tab, .step-tab.active {
+    font-size: 11px;
+    min-width: 58px;
+    padding: 8px 2px 4px 2px;
+    border-radius: 5px;
+  }
+}

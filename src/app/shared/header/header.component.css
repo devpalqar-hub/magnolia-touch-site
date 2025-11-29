@@ -1,10 +1,22 @@
 .custom-navbar {
     padding: 0.5rem 1rem;
+    border: 1px solid #C9A86A26;
+    background-color: #FBF9F6;
+}
+
+.nav-item {
+    color: #282828;
+    font-size: 16px;
+    font-weight: 400;
+}
+.nav-link.custom-link.active {
+    font-weight: 700;
+    color: #282828;
 }
 
 .navbar-logo {
-    height: 90px;
-    width: auto;
+    height: 37px;
+    width: 100.93px;
     cursor: pointer;
 }
 
@@ -12,6 +24,7 @@
     flex: 1;
     justify-content: center;
     gap: 1.5rem;
+    width: 100%;
 }
 
 .nav-link.custom-link {
@@ -39,19 +52,38 @@
     width: 100%;
 }
 
-.login-btn,
-.quote-btn {
-    background-color: #998560;
-    color: white;
+.login-btn {
+    background-color: #2A2D2F;
+    color: #F9D3B4;
     border: none;
-    padding: 6px 14px;
-    border-radius: 4px;
+    padding: 10px 16px;
+    height: 54px;
+    width: 200px;
+    border-radius: 100px;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.quote-btn {
+    background-color: #FFFFFF;
+    color: #3D3D3D;
+    border: 1px solid #E6D9C0;
+    padding: 10px 33px 10px 33px;
+    width: 159px;
+    height: 54px;
+    border-radius: 100px;
+    font-weight: 500;
     transition: background-color 0.3s ease;
 }
 
 .login-btn:hover,
 .quote-btn:hover {
     background-color: #7e6d4b;
+    color: white;
+}
+
+.login-btn-container {
+    margin-left: auto;
 }
 
 .quote-btn-container {

@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { MemorialService } from '../service/memorial.service';
 import { AlertService } from '../../../shared/alert/service/alert.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { AuthService } from '../../../core/interceptor/auth.service';
 
 @Component({
   selector: 'app-summary-mem',
@@ -22,6 +23,7 @@ export class SummaryComponent implements OnInit {
   addressForm: FormGroup;
   selectedAddress: any = null;
   loading = false;
+  slug: string | null = null;
 
   constructor(
     private router: Router,
@@ -29,6 +31,7 @@ export class SummaryComponent implements OnInit {
     private alertService: AlertService,
     private modalService: NgbModal,
     private fb: FormBuilder,
+    private authService: AuthService
   ) {
     const nav = this.router.getCurrentNavigation();
     this.payload = nav?.extras.state;
@@ -45,23 +48,67 @@ export class SummaryComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    if (!this.payload) return;
 
-    const { form, profilePhoto, galleryPhotos } = this.payload;
+    this.slug = this.extractSlug();
+    
+    console.log("=== SUMMARY COMPONENT DEBUG ===");
+    console.log("Full payload:", this.payload);
+    console.log("Extracted slug:", this.slug);
+    console.log("================================");
 
-    const apiData = new FormData();
-    apiData.append('data', new Blob([JSON.stringify(form)], { type: 'application/json' }));
-
-    if (profilePhoto) {
-      this.profilePhotoUrl = URL.createObjectURL(profilePhoto);
-      apiData.append('profile_image', profilePhoto);
+    if (!this.slug) {
+      console.error("CRITICAL: No slug found in summary component");
+      this.alertService.showAlert({
+        message: 'Error: Missing memorial reference. Please try again.',
+        type: 'error',
+        autoDismiss: true
+      });
+    
+      return;
     }
 
-    galleryPhotos.forEach((file: File) => {
-      apiData.append('gallery', file);
-    });
+    if (!this.payload) {
+      console.error(" No payload received");
+      return;
+    }
 
-    this.loadAddress()
+    const { form, profilePhoto, galleryPhotos, profilePhotoUrl } = this.payload;
+
+  
+    if (profilePhoto instanceof File) {
+      this.profilePhotoUrl = URL.createObjectURL(profilePhoto);
+    } else if (profilePhotoUrl) {
+      this.profilePhotoUrl = profilePhotoUrl;
+    } else {
+      this.profilePhotoUrl = "/assets/placeholder-profile.png";
+    }
+
+    this.loadAddress();
+  }
+  private extractSlug(): string | null {
+    
+    if (this.payload?.slug) {
+      console.log("✅ Slug found in payload.slug:", this.payload.slug);
+      return this.payload.slug;
+    }
+
+    
+    const storedSlug = localStorage.getItem('last_memorial_slug');
+    if (storedSlug) {
+      console.log("⚠️ Slug found in localStorage (fallback):", storedSlug);
+      return storedSlug;
+    }
+
+    
+    const urlSegments = this.router.url.split('/');
+    const slugFromUrl = urlSegments[urlSegments.length - 1];
+    if (slugFromUrl && slugFromUrl !== 'memorial-summary') {
+      console.log("⚠️ Slug found in URL (fallback):", slugFromUrl);
+      return slugFromUrl;
+    }
+
+    console.error("No slug found in any source");
+    return null;
   }
 
   ngOnDestroy(): void {
@@ -74,95 +121,18 @@ export class SummaryComponent implements OnInit {
     this.service.getAddress().subscribe({
       next: (res: any) => {
         this.addresses = res;
-        if (this.addresses.length === 1) {
+        if (this.addresses.length > 0) {
           this.selectedAddress = this.addresses[0];
         }
+        console.log("Addresses loaded:", this.addresses.length);
       },
       error: (err) => {
-        console.error(err);
-      }
-    })
-  }
-
-  generateQR(): void {
-    if (!this.payload) return;
-    this.loading = true;
-    const { form, profilePhoto, galleryPhotos } = this.payload;
-
-    const socialLinks = [];
-    if (form.facebook) {
-      socialLinks.push({ socialMediaName: 'Facebook', link: form.facebook });
-    }
-    if (form.twitter) {
-      socialLinks.push({ socialMediaName: 'Twitter', link: form.twitter });
-    }
-    if (form.instagram) {
-      socialLinks.push({ socialMediaName: 'Instagram', link: form.instagram });
-    }
-
-    const memorialData = {
-      firstName: form.firstName,
-      lastName: form.lastName,
-      born_date: `${form.dob.year}-${form.dob.month}-${form.dob.day}`,
-      death_date: `${form.dop.year}-${form.dop.month}-${form.dop.day}`,
-      memorial_place: form.location,
-      biography: [{ discription: form.journey || "No biography provided" }],
-      family: form.familyMembers || [],
-      socialLinks: socialLinks || [],
-      events: form.lifeEvents || []
-    };
-
-    const apiData = new FormData();
-
-    // Append primitive fields
-    apiData.append('firstName', memorialData.firstName);
-    apiData.append('lastName', memorialData.lastName);
-    apiData.append('born_date', memorialData.born_date);
-    apiData.append('death_date', memorialData.death_date);
-    apiData.append('memorial_place', memorialData.memorial_place);
-
-    // Append JSON arrays as stringified
-    apiData.append('biography', JSON.stringify(memorialData.biography));
-    apiData.append('family', JSON.stringify(memorialData.family));
-    apiData.append('socialLinks', JSON.stringify(memorialData.socialLinks));
-    apiData.append('events', JSON.stringify(memorialData.events));
-    apiData.append('shippingaddressId', this.selectedAddress.deli_address_id);
-    apiData.append('currency', 'INR');
-    apiData.append('sucessUrl', 'https://magnolia-touch.netlify.app/success')
-    apiData.append('cancelUrl', 'https://magnolia-touch.netlify.app/failed')
-
-    // Append files
-    if (profilePhoto) {
-      apiData.append('profile_image', profilePhoto);
-    }
-
-    if (galleryPhotos && galleryPhotos.length > 0) {
-      galleryPhotos.forEach((file: File) => {
-        apiData.append('gallery', file);
-      });
-    }
-
-    this.service.createMemorial(apiData).subscribe({
-      next: (res: any) => {
-        // this.alertService.showAlert({
-        //   message: 'Memorial created successfully',
-        //   type: 'success',
-        //   autoDismiss: true,
-        //   duration: 4000
-        // });
-        if (res.booking && res.booking.checkout_url) {
-          window.location.href = res.booking.checkout_url;
-        }
-      },
-      error: (err) => {
-        console.error('Error creating memorial:', err);
+        console.error("Error loading addresses:", err);
         this.alertService.showAlert({
-          message: err.error.message,
+          message: 'Failed to load addresses',
           type: 'error',
-          autoDismiss: true,
-          duration: 4000
+          autoDismiss: true
         });
-        this.loading = false;
       }
     });
   }
@@ -175,17 +145,141 @@ export class SummaryComponent implements OnInit {
   }
 
   saveAddress() {
-    if (!this.addressForm.valid) return;
+    if (!this.addressForm.valid) {
+      this.alertService.showAlert({
+        message: 'Please fill all required fields',
+        type: 'error',
+        autoDismiss: true
+      });
+      return;
+    }
 
     this.service.addAddress(this.addressForm.value).subscribe({
       next: () => {
-        this.alertService.showAlert({ message: 'Address saved successfully', type: 'success', autoDismiss: true });
-        this.loadAddress()
-        this.modalService.dismissAll()
+        this.alertService.showAlert({
+          message: 'Address saved successfully',
+          type: 'success',
+          autoDismiss: true
+        });
+        this.loadAddress();
+        this.modalService.dismissAll();
         this.addressForm.reset();
       },
-      error: (err) => this.alertService.showAlert({ message: err.error.message, type: 'error', autoDismiss: true })
+      error: (err) => {
+        this.alertService.showAlert({
+          message: err.error?.message || 'Failed to save address',
+          type: 'error',
+          autoDismiss: true
+        });
+      }
     });
   }
 
+  goToPayment() {
+    
+    if (!this.selectedAddress) {
+      this.alertService.showAlert({
+        message: 'Please select a delivery address',
+        type: 'error',
+        autoDismiss: true
+      });
+      return;
+    }
+
+
+    if (!this.slug) {
+      console.error(" No slug found — cannot continue to payment");
+      this.alertService.showAlert({
+        message: 'Error: Missing memorial reference',
+        type: 'error',
+        autoDismiss: true
+      });
+      return;
+    }
+
+    console.log("➡️ Navigating to payment with:", {
+      slug: this.slug,
+      addressId: this.selectedAddress.deli_address_id
+    });
+
+  
+    this.router.navigate(['/payment'], {
+      state: {
+        ...this.payload,
+        slug: this.slug,  
+        selectedAddress: this.selectedAddress
+      }
+    });
+  }
+
+ 
+proceedToPayment() {
+  // Validate address
+  if (!this.selectedAddress?.deli_address_id) {
+    this.alertService.showAlert({
+      message: 'Please select a delivery address',
+      type: 'error',
+      autoDismiss: true
+    });
+    return;
+  }
+
+  // Validate slug
+  if (!this.slug) {
+    console.error("❌ Missing slug for payment");
+    this.alertService.showAlert({
+      message: 'Error: Missing memorial reference',
+      type: 'error',
+      autoDismiss: true
+    });
+    return;
+  }
+
+  // Construct success and cancel URLs
+  const baseUrl = window.location.origin;
+  const successUrl = `${baseUrl}/memorial-success?slug=${this.slug}`;
+  const cancelUrl = `${baseUrl}/memorial-summary`;
+
+  const body = {
+    slug: this.slug,
+    shippingaddressId: this.selectedAddress.deli_address_id,
+    successUrl: successUrl,  
+    cancelUrl: cancelUrl     
+  };
+
+  console.log("Sending to submitDraft:", body);
+
+  this.loading = true;
+
+  this.service.submitDraft(body).subscribe({
+    next: (res: any) => {
+      console.log("Payment response:", res);
+      
+      if (res?.payment_url) {
+        window.location.href = res.payment_url;
+      } else if (res?.booking?.checkout_url) {
+        window.location.href = res.booking.checkout_url;
+      } else {
+        console.error(" No payment URL in response:", res);
+        this.alertService.showAlert({
+          message: 'Payment link not received from server',
+          type: 'error',
+          autoDismiss: true
+        });
+      }
+      
+      this.loading = false;
+    },
+    error: (err) => {
+      console.error("Payment submission failed:", err);
+      this.loading = false;
+      
+      this.alertService.showAlert({
+        message: err.error?.message || 'Failed to initiate payment',
+        type: 'error',
+        autoDismiss: true
+      });
+    }
+  });
+}
 }

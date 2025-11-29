@@ -1,79 +1,69 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary custom-navbar">
-    <div class="container-fluid align-items-center">
-        <img src="/logo.png" alt="Logo" class="navbar-logo mobile-logo" (click)="goTo()">
-        <!-- <img src="/half.png" alt="Logo" class="navbar-logo d-block d-lg-none" /> -->
+<nav class="navbar navbar-expand-lg custom-navbar">
+  <div class="container-fluid align-items-center px-4 px-lg-5">
+    <img src="/logo.png" alt="Logo" class="navbar-logo mobile-logo" (click)="goTo()" />
 
-        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll"
-            aria-controls="navbarScroll" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll"
+      aria-controls="navbarScroll" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
 
-        <div class="collapse navbar-collapse justify-content-center" id="navbarScroll">
-            <ul class="navbar-nav nav-center" style="--bs-scroll-height: 100px;">
-                <li class="nav-item"><a class="nav-link custom-link" href="#">Home</a></li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle custom-link dropdown-toggle-custom" href="#" role="button"
-                        data-bs-toggle="dropdown" aria-expanded="false">Service <i
-                            class="bi bi-chevron-down dropdown-icon"></i></a>
-                    <ul class="dropdown-menu custom-dropdown">
-                        <li><a class="dropdown-item" routerLink="/cleaning">Cleaning</a></li>
-                        <li>
-                            <hr class="dropdown-divider" />
-                        </li>
-                        <li><a class="dropdown-item" routerLink="/memorial">Memorial</a></li>
-                    </ul>
-                </li>
-                <!-- <li class="nav-item"><a class="nav-link custom-link" href="#">About</a></li> -->
-                <li class="nav-item"><a class="nav-link custom-link" routerLink="/contact">Contact Us</a></li>
-                <li class="nav-item d-none d-lg-block">
-                    <ng-container *ngIf="authService.isLoggedIn(); else showLogin">
-                        <div class="dropdown">
-                            <button class="btn btn-outline-dark dropdown-toggle d-flex align-items-center gap-1"
-                                type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-person-circle fs-5"></i>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" routerLink="/profile">Profile</a></li>
-                                <li><button class="dropdown-item" (click)="logOut()">Logout</button></li>
-                            </ul>
-                        </div>
-
-                    </ng-container>
-                    <ng-template #showLogin>
-                        <button class="btn login-btn" routerLink="/login">Login</button>
-                    </ng-template>
-                </li>
-
-            </ul>
-
-            <!-- Desktop Quote Button -->
-            <div class="quote-btn-container d-none d-lg-block">
-                <button class="btn quote-btn" routerLink="/cleaning">Get a Quote</button>
-            </div>
-
-            <!-- Mobile Buttons -->
-            <div class="d-flex d-lg-none justify-content-center gap-2 w-100 mt-3">
-                <ng-container *ngIf="authService.isLoggedIn(); else showMobileLogin">
-                    <div class="dropdown w-50">
-                        <button
-                            class="btn btn-outline-dark w-100 dropdown-toggle d-flex align-items-center justify-content-center gap-2"
-                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-person-circle fs-5"></i>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end w-100">
-                            <li><a class="dropdown-item" routerLink="/profile">Profile</a></li>
-                            <li><button class="dropdown-item" (click)="logOut()">Logout</button></li>
-                        </ul>
-                    </div>
-                </ng-container>
-
-                <ng-template #showMobileLogin>
-                    <button class="btn login-btn w-50" routerLink="/login">Login</button>
-                </ng-template>
-
-                <button class="btn quote-btn w-50" routerLink="/cleaning">Get a Quote</button>
-            </div>
-
+    <div class="collapse navbar-collapse justify-content-between" id="navbarScroll">
+      <ul class="navbar-nav nav-center mx-auto" style="--bs-scroll-height: 100px;">
+        <li class="nav-item"><a class="nav-link custom-link" href="#">Home</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle custom-link dropdown-toggle-custom" href="#" role="button"
+             data-bs-toggle="dropdown" aria-expanded="false">Service <i class="bi bi-chevron-down dropdown-icon"></i></a>
+          <ul class="dropdown-menu custom-dropdown">
+            <li><a class="dropdown-item" routerLink="/cleaning">Cleaning</a></li>
+            <li><hr class="dropdown-divider"/></li>
+            <li><a class="dropdown-item" routerLink="/memorial">Memorial</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link custom-link" routerLink="/contact">Contact Us</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-3 ms-auto">
+        <!-- Get a Quote Button -->
+        <div class="quote-btn-container d-none d-lg-block">
+          <button class="btn quote-btn" routerLink="/cleaning">Get Quote</button>
         </div>
+        <!-- Login/Profile Button (rightmost) -->
+        <div class="login-btn-container d-none d-lg-block">
+          <ng-container *ngIf="authService.isLoggedIn(); else showLogin">
+            <div class="dropdown">
+              <button class="btn btn-outline-dark dropdown-toggle d-flex align-items-center gap-1"
+                type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-person-circle fs-5"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" routerLink="/profile">Profile</a></li>
+                <li><button class="dropdown-item" (click)="logOut()">Logout</button></li>
+              </ul>
+            </div>
+          </ng-container>
+          <ng-template #showLogin>
+            <button class="btn login-btn" routerLink="/login">Login</button>
+          </ng-template>
+        </div>
+      </div>
+      <!-- Mobile Buttons -->
+      <div class="d-flex d-lg-none justify-content-center gap-2 w-100 mt-3">
+        <ng-container *ngIf="authService.isLoggedIn(); else showMobileLogin">
+          <div class="dropdown w-50">
+            <button class="btn btn-outline-dark w-100 dropdown-toggle d-flex align-items-center justify-content-center gap-2"
+              type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-circle fs-5"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end w-100">
+              <li><a class="dropdown-item" routerLink="/profile">Profile</a></li>
+              <li><button class="dropdown-item" (click)="logOut()">Logout</button></li>
+            </ul>
+          </div>
+        </ng-container>
+        <ng-template #showMobileLogin>
+          <button class="btn login-btn w-50" routerLink="/login">Login</button>
+        </ng-template>
+        <button class="btn quote-btn w-50" routerLink="/cleaning">Get Quote</button>
+      </div>
     </div>
+  </div>
 </nav>

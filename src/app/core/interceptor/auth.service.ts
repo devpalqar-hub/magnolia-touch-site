@@ -51,6 +51,12 @@ export class AuthService {
     return user ? JSON.parse(user) : null;
   }
 
+  getUserEmail(): string | null {
+  const user = this.getUser();
+  return user?.email || null;
+  } 
+
+
   isLoggedIn(): boolean {
     const token = this.getToken();
     return token !== null && !this.isTokenExpired(token);

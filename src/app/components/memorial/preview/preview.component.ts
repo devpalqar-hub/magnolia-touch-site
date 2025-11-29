@@ -1,74 +1,59 @@
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, TemplateRef } from '@angular/core';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-preview',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './preview.component.html',
-  styleUrl: './preview.component.css'
+  styleUrls: ['./preview.component.css']
 })
-export class PreviewComponent implements OnInit {
-  @Input() memorialForm?: any;
-  data: any;
-  profilePhotoUrlValue: string | null = null;
-  galleryUrls: string[] = [];
+export class PreviewComponent {
+  @Input() memorialForm!: FormGroup;
+  @Input() profilePreview: string | null = null;
+  @Input() galleryPreviews: string[] = [];
 
-  constructor(private modalService: NgbModal) { }
+  // helpers for template
+  get fullName() {
+    return this.memorialForm?.get('fullName')?.value || this.memorialForm?.get('firstName')?.value || '';
+  }
 
-  ngOnInit(): void {
-    if (this.memorialForm) {
+  get dob() {
+    const d = this.memorialForm?.get('dob')?.value;
+    return d ? this.formatDate(d) : '';
+  }
 
-      this.data = {
-        firstName: this.memorialForm.get('firstName')?.value,
-        lastName: this.memorialForm.get('lastName')?.value,
-        dob: this.memorialForm.get('dob')?.value,
-        dop: this.memorialForm.get('dop')?.value,
-        location: this.memorialForm.get('location')?.value,
-        facebook: this.memorialForm.get('facebook')?.value,
-        twitter: this.memorialForm.get('twitter')?.value,
-        instagram: this.memorialForm.get('instagram')?.value,
-        journey: this.memorialForm.get('journey')?.value,
-        familyMembers: this.memorialForm.get('familyMembers')?.value || [],
-        lifeEvents: this.memorialForm.get('lifeEvents')?.value || [],
-        gallery: this.memorialForm.get('gallery')?.value || [],
-        profilePhoto: this.memorialForm.get('profilePhoto')?.value || null
-      };
+  get dop() {
+    const d = this.memorialForm?.get('dop')?.value;
+    return d ? this.formatDate(d) : '';
+  }
 
-      this.data.lifeEvents.sort((a: any, b: any) => Number(a.year) - Number(b.year));
+  get placeOfRest() {
+    return this.memorialForm?.get('placeOfRest')?.value || this.memorialForm?.get('location')?.value || '';
+  }
 
-      const file = this.data.profilePhoto;
-      if (file && typeof file !== 'string') {
-        this.profilePhotoUrlValue = URL.createObjectURL(file);
-      } else {
-        this.profilePhotoUrlValue = file;
-      }
+  get journey() {
+    return this.memorialForm?.get('journey')?.value || '';
+  }
 
-      this.galleryUrls = (this.data.gallery || []).map((img: any) => {
-        if (img && typeof img !== 'string') {
-          return URL.createObjectURL(img);
-        }
-        return img;
-      });
-      
+  get familyMembers(): any[] {
+    return this.memorialForm?.get('familyMembers')?.value || [];
+  }
+
+  get lifeEvents(): any[] {
+    return this.memorialForm?.get('lifeEvents')?.value || [];
+  }
+
+  private formatDate(d: any): string {
+    // Accepts either {year,month,day} or string yyyy-mm-dd
+    if (!d) return '';
+    if (typeof d === 'string') return d;
+    if (d.year) {
+      const mm = String(d.month).padStart(2, '0');
+      const dd = String(d.day).padStart(2, '0');
+      return `${dd}-${mm}-${d.year}`;
     }
-  }
-
-  getFormattedDate(date: any): string {
-    if (!date) return '';
-    if (typeof date === 'string') return date;
-    return `${date.day}-${date.month}-${date.year}`;
-  }
-
-  get profilePhotoUrl(): string | null {
-    return this.profilePhotoUrlValue;
-  }
-
-  openGalleryModal(content: TemplateRef<any>) {
-    const buttonElement = document.activeElement as HTMLElement;
-    buttonElement.blur();
-
-    this.modalService.open(content, { size: 'lg', centered: true, scrollable: true });
+    return '';
   }
 }

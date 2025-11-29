@@ -1,15 +1,15 @@
 <app-header></app-header>
 
 <div class="container-fluid">
-    <div class="details">
+    <!-- <div class="details">
         <div *ngIf="loading" class="text-center my-5">
             <div class="spinner-border custom-spinner" role="status">
                 <span class="visually-hidden">Loading...</span>
             </div>
-        </div>
+        </div> -->
 
         <!-- Profile Section -->
-        <div *ngIf="!loading && profile" class="profile">
+        <!-- <div *ngIf="!loading && profile" class="profile">
             <div class="left">
                 <div class="first">
                     <i class="bi bi-person"></i>
@@ -27,9 +27,9 @@
                     Change Password
                 </button>
             </div>
-        </div>
+        </div> -->
 
-        <div *ngIf="editMode" class="card">
+        <!-- <div *ngIf="editMode" class="card">
             <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
                 <div class="row">
                     <label class="label">Full Name</label>
@@ -50,10 +50,10 @@
                     <button type="submit" class="edit-btn">Save</button>
                 </div>
             </form>
-        </div>
+        </div> -->
 
         <!-- Card Section -->
-        <div *ngIf="!loading && profile && !editMode" class="card">
+        <!-- <div *ngIf="!loading && profile && !editMode" class="card">
             <div class="row">
                 <p class="label">Full Name</p>
                 <p *ngIf="profile.customer_name" class="value">: {{profile?.customer_name || ''}}</p>
@@ -69,15 +69,15 @@
                 <p *ngIf="profile.Phone" class="value">: {{profile?.Phone || ''}}</p>
             </div>
         </div>
-    </div>
+    </div> -->
 
-    <div class="addresses mt-5">
+    <!-- <div class="addresses mt-5">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h4>Addresses</h4>
             <button class="edit-btn" (click)="openAddressModal(addressModal)">+ Add Address</button>
-        </div>
+        </div> -->
 
-        <div *ngIf="addresses?.length; else noAddress">
+        <!-- <div *ngIf="addresses?.length; else noAddress">
             <div class="card shadow-sm p-3 mb-2" *ngFor="let addr of addresses">
                 <div class="d-flex justify-content-between align-items-center">
                     <p class="mb-0">
@@ -93,14 +93,14 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
 
-        <ng-template #noAddress>
+        <!-- <ng-template #noAddress>
             <div class="text-muted">No addresses added yet.</div>
         </ng-template>
-    </div>
+    </div> -->
 
-    <div class="subs">
+    <!-- <div class="subs">
         <div *ngIf="loading" class="text-center my-5">
             <div class="spinner-border custom-spinner" role="status">
                 <span class="visually-hidden">Loading...</span>
@@ -140,7 +140,7 @@
         <div *ngIf="!loading && !activeSubs?.length" class="text-center my-3">
             No active subscriptions found.
         </div>
-    </div>
+    </div> -->
 
     <div class="memo">
         <div class="d-flex justify-content-between mb-3">
@@ -149,7 +149,7 @@
                 (ngModelChange)="onSearchChange($event)" />
         </div>
 
-        <div class="row" *ngIf="memorials?.length; else noData">
+        <div class="row" *ngIf="memorials.length; else noData">
             <div class="col-md-4 mb-3" *ngFor="let mem of memorials">
                 <div class="card shadow-sm h-100" (click)="goToMemorial(mem.slug)" style="cursor:pointer">
                     <img [src]="mem.profile_image || 'assets/default.jpg'" class="card-img-top" alt="Profile">
@@ -197,7 +197,7 @@
             </div>
         </div>
 
-        <div *ngIf="!loading && orders?.length" class="orders-list">
+        <div *ngIf="!loading && orders.length" class="orders-list">
             <h4 class="mb-3">Orders</h4>
             <div class="row">
                 <div class="col-md-4 mb-3" *ngFor="let order of orders">
@@ -221,7 +221,7 @@
             </div>
         </div>
 
-        <div *ngIf="!loading && !orders?.length" class="text-center my-3">
+        <div *ngIf="!loading && !orders.length" class="text-center my-3">
             No orders found.
         </div>
 

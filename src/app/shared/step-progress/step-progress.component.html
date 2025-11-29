@@ -1,0 +1,18 @@
+<div class="step-progress-bar">
+    <div class="step-header">
+        Step {{ currentStep }} of {{ totalSteps }}
+        <div class="step-bar-container">
+            <div class="step-bar-bg"></div>
+            <div class="step-bar-fill"
+                [ngStyle]="{ width: ((currentStep / totalSteps) * 100) + '%' }"></div>
+        </div>
+    </div>
+    <div class="step-tabs">
+        <ng-container *ngFor="let label of stepLabels; let i = index">
+            <div class="step-tab"
+                [class.active]="i + 1 === currentStep">
+            {{ label }}
+            </div>
+        </ng-container>
+    </div>
+</div>

@@ -1,109 +1,179 @@
 <div class="container my-5">
-    <div class="row g-4">
-        <!-- LEFT SIDE -->
-        <div class="col-md-6">
-            <h4 class="mb-3 fw-bold text-primary-custom">Memorial Information</h4>
-            <div class="card shadow-sm memorial-card p-3 d-flex flex-row align-items-center">
-                <!-- Profile -->
-                <div class="text-center me-3">
-                    <img [src]="profilePhotoUrl" alt="Profile" class="img-fluid rounded-circle memorial-photo">
-                </div>
+<div class="row g-4">
+<!-- LEFT SIDE -->
+<div class="col-md-6">
 
-                <!-- Info -->
-                <div class="flex-grow-1">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <h5 class="mb-0 text-dark">{{ payload?.form?.firstName }} {{ payload?.form?.lastName }}</h5>
-                    </div>
-                    <p class="text-muted small mb-1">{{ payload?.form?.dob?.year }} - {{ payload?.form?.dop?.year }}</p>
-                    <p class="mb-1"><strong>Born on:</strong>
-                        {{ payload?.form?.dob?.day }}/{{ payload?.form?.dob?.month }}/{{ payload?.form?.dob?.year }}
-                    </p>
-                    <p class="mb-1"><strong>Died on:</strong>
-                        {{ payload?.form?.dop?.day }}/{{ payload?.form?.dop?.month }}/{{ payload?.form?.dop?.year }}
-                    </p>
-                    <p class="mb-0"><i class="bi bi-geo-alt text-primary-custom"></i> {{ payload?.form?.location }}</p>
+<h4 class="mb-3 fw-bold text-primary-custom">Memorial Information</h4>
+
+<div class="card shadow-sm memorial-card p-3 d-flex flex-row align-items-center">
+
+<!-- Profile Photo -->
+<div class="text-center me-3">
+<img [src]="profilePhotoUrl" 
+    alt="Profile" 
+    class="img-fluid rounded-circle memorial-photo" 
+    style="width: 120px; height: 120px; object-fit: cover;">
+</div>
+
+<!-- Info -->
+<div class="flex-grow-1">
+
+<!-- Full Name -->
+<h5 class="mb-2 text-dark fw-bold">
+{{ payload?.form?.firstName }} {{ payload?.form?.lastName }}
+</h5>
+
+<!-- Born - Died -->
+<p class="mb-1"><strong>Born On:</strong>
+{{ payload?.form?.dob?.day }}-{{ payload?.form?.dob?.month }}-{{ payload?.form?.dob?.year }}
+</p>
+
+<p class="mb-1"><strong>Died On:</strong>
+{{ payload?.form?.dop?.day }}-{{ payload?.form?.dop?.month }}-{{ payload?.form?.dop?.year }}
+</p>
+
+<!-- Place of Rest -->
+<p class="mb-0">
+<strong>Place of Rest:</strong>
+{{ payload?.form?.placeOfRest }}
+</p>
+
+</div>
+</div>
+
+    <div class="card shadow-sm p-4 mt-3 service-card">
+
+        <div class="col-12 mb-4">
+            <h5 class="fw-bold text-primary-custom">Your Address</h5>
+
+            <div *ngFor="let addr of addresses; let i = index"
+                class="card shadow-sm p-3 mb-2 d-flex align-items-start">
+                <div class="form-check w-100">
+                    <input class="form-check-input" type="radio" name="selectedAddress" [value]="addr"
+                        [(ngModel)]="selectedAddress" id="addr{{i}}">
+                    <label class="form-check-label w-100" for="addr{{i}}">
+                        <p class="mb-0">
+                            {{ addr.Name }}, {{ addr.street }}, {{ addr.town_or_city }},
+                            {{ addr.country }} - {{ addr.postcode }},
+                            {{ addr.phone }}, {{ addr.email }}
+                        </p>
+                    </label>
                 </div>
             </div>
+
+            <button class="btn btn-primary-custom mt-2" (click)="openAddressModal(addressModal)">Add
+                Address</button>
+            <p *ngIf="addresses.length > 0 && !selectedAddress" class="text-danger mt-2 small">
+                Please select an address to proceed with your order.
+            </p>
         </div>
 
-        <!-- RIGHT SIDE -->
-        <div class="col-md-6">
-            <h6 class="fw-bold mb-3 text-primary-custom">Your Estimated Service Cost</h6>
-            <div class="card shadow-sm p-4 service-card">
+        <!-- Features -->
+        <ul class="list-unstyled my-3">
+            <li><i class="bi bi-check2-circle text-primary-custom"></i> Weatherproof & Durable</li>
+            <li><i class="bi bi-check2-circle text-primary-custom"></i> Elegant & Rust-Resistant Finish</li>
+            <li><i class="bi bi-check2-circle text-primary-custom"></i> Easy to Install, Timeless to Share</li>
+        </ul>
 
-                <div class="col-12 mb-4">
-                    <h5 class="fw-bold text-primary-custom">Your Address</h5>
+        <!-- <div class="border-top pt-3">
+            <p class="mb-1"><strong>Badge Cost</strong> <span class="float-end">$299</span></p>
+            <p class="mb-1" *ngIf="serviceMethod==='online'"><strong>Shipping Cost</strong> <span
+                    class="float-end">$20</span></p>
+            <p class="mb-1" *ngIf="serviceMethod==='offline'"><strong>Installation Cost</strong> <span
+                    class="float-end">$29</span></p>
+            <hr>
+            <p class="fw-bold total-cost">Total Cost: <span class="float-end">$498</span></p>
+        </div> -->
 
-                    <div *ngFor="let addr of addresses; let i = index"
-                        class="card shadow-sm p-3 mb-2 d-flex align-items-start">
-                        <div class="form-check w-100">
-                            <input class="form-check-input" type="radio" name="selectedAddress" [value]="addr"
-                                [(ngModel)]="selectedAddress" id="addr{{i}}">
-                            <label class="form-check-label w-100" for="addr{{i}}">
-                                <p class="mb-0">
-                                    {{ addr.Name }}, {{ addr.street }}, {{ addr.town_or_city }},
-                                    {{ addr.country }} - {{ addr.postcode }},
-                                    {{ addr.phone }}, {{ addr.email }}
-                                </p>
-                            </label>
-                        </div>
-                    </div>
+        <!-- Generate QR -->
+        <!-- <button class="btn btn-primary-custom w-100 fw-bold d-flex justify-content-center align-items-center"
+            [disabled]="selectedAddress === null || loading" (click)="generateQR()">
+            <span *ngIf="!loading">Order</span>
 
-                    <button class="btn btn-primary-custom mt-2" (click)="openAddressModal(addressModal)">Add
-                        Address</button>
-                    <p *ngIf="addresses.length > 0 && !selectedAddress" class="text-danger mt-2 small">
-                        Please select an address to proceed with your order.
-                    </p>
-                </div>
-
-                <!-- Features -->
-                <ul class="list-unstyled my-3">
-                    <li><i class="bi bi-check2-circle text-primary-custom"></i> Weatherproof & Durable</li>
-                    <li><i class="bi bi-check2-circle text-primary-custom"></i> Elegant & Rust-Resistant Finish</li>
-                    <li><i class="bi bi-check2-circle text-primary-custom"></i> Easy to Install, Timeless to Share</li>
-                </ul>
-
-                <!-- <div class="border-top pt-3">
-                    <p class="mb-1"><strong>Badge Cost</strong> <span class="float-end">$299</span></p>
-                    <p class="mb-1" *ngIf="serviceMethod==='online'"><strong>Shipping Cost</strong> <span
-                            class="float-end">$20</span></p>
-                    <p class="mb-1" *ngIf="serviceMethod==='offline'"><strong>Installation Cost</strong> <span
-                            class="float-end">$29</span></p>
-                    <hr>
-                    <p class="fw-bold total-cost">Total Cost: <span class="float-end">$498</span></p>
-                </div> -->
-
-                <!-- Generate QR -->
-                <button class="btn btn-primary-custom w-100 fw-bold d-flex justify-content-center align-items-center"
-                    [disabled]="selectedAddress === null || loading" (click)="generateQR()">
-                    <span *ngIf="!loading">Order</span>
-                    <div *ngIf="loading" class="spinner-border spinner-border-sm text-light ms-2" role="status">
-                        <span class="visually-hidden">Loading...</span>
-                    </div>
-                </button>
-            </div>
-        </div>
+        </button> -->
     </div>
 </div>
 
+
+
+<!-- RIGHT SIDE -->
+<div class="col-md-6">
+    <!-- <h6 class="fw-bold mb-3 text-primary-custom">Your Estimated Service Cost</h6> -->
+    <!-- ORDER SUMMARY CARD -->
+<div class="order-summary-card">
+
+<h4 class="os-title">Order Summary</h4>
+
+<div class="os-row">
+<p class="os-label">Basic Plan</p>
+<p class="os-price">$49</p>
+</div>
+
+<p class="os-subtext">One-time payment</p>
+
+<hr class="os-divider" />
+
+<div class="os-feature">
+<img class="tick-icon" src="/tick2-icon.png" />
+<div>
+    <p class="os-head">Digital Memorial Page</p>
+    <p class="os-desc">Beautiful, responsive tribute page</p>
+</div>
+</div>
+
+<div class="os-feature">
+<img class="tick-icon" src="/tick2-icon.png" />
+<div>
+    <p class="os-head">QR Code Generation</p>
+    <p class="os-desc">Instant download and email delivery</p>
+</div>
+</div>
+
+<div class="os-feature">
+<img class="tick-icon" src="/tick2-icon.png" />
+<div>
+    <p class="os-head">Lifetime Hosting</p>
+    <p class="os-desc">Your memorial page, forever</p>
+</div>
+</div>
+
+<hr class="os-divider" />
+
+<div class="os-row">
+<p class="os-label-total">Total</p>
+<p class="os-price-total">$79</p>
+</div>
+
+<button class="os-btn"
+ [disabled]="!selectedAddress" 
+ (click)="proceedToPayment()">
+Proceed to Payment
+</button>
+
+</div>
+
+</div>
+</div>
+</div>
+
 <ng-template #addressModal let-modal>
-    <div class="modal-header">
-        <h5 class="modal-title">Add Address</h5>
-        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
-    </div>
-    <form [formGroup]="addressForm" (ngSubmit)="saveAddress()">
-        <div class="modal-body">
-            <div class="mb-2"><input formControlName="Name" class="form-control" placeholder="Name"></div>
-            <div class="mb-2"><input formControlName="street" class="form-control" placeholder="Street"></div>
-            <div class="mb-2"><input formControlName="town_or_city" class="form-control" placeholder="City"></div>
-            <div class="mb-2"><input formControlName="country" class="form-control" placeholder="Country"></div>
-            <div class="mb-2"><input formControlName="postcode" class="form-control" placeholder="Postcode"></div>
-            <div class="mb-2"><input formControlName="phone" class="form-control" placeholder="Phone"></div>
-            <div class="mb-2"><input formControlName="email" class="form-control" placeholder="Email"></div>
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Cancel</button>
-            <button type="submit" class="btn btn-primary-custom" [disabled]="addressForm.invalid">Save</button>
-        </div>
-    </form>
+<div class="modal-header">
+<h5 class="modal-title">Add Address</h5>
+<button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+</div>
+<form [formGroup]="addressForm" (ngSubmit)="saveAddress()">
+<div class="modal-body">
+    <div class="mb-2"><input formControlName="Name" class="form-control" placeholder="Name"></div>
+    <div class="mb-2"><input formControlName="street" class="form-control" placeholder="Street"></div>
+    <div class="mb-2"><input formControlName="town_or_city" class="form-control" placeholder="City"></div>
+    <div class="mb-2"><input formControlName="country" class="form-control" placeholder="Country"></div>
+    <div class="mb-2"><input formControlName="postcode" class="form-control" placeholder="Postcode"></div>
+    <div class="mb-2"><input formControlName="phone" class="form-control" placeholder="Phone"></div>
+    <div class="mb-2"><input formControlName="email" class="form-control" placeholder="Email"></div>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Cancel</button>
+    <button type="submit" class="btn btn-primary-custom" [disabled]="addressForm.invalid">Save</button>
+</div>
+</form>
 </ng-template>

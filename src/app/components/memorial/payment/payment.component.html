@@ -1,0 +1,30 @@
+<div class="payment-container">
+
+  <h2 class="title">Select Payment Method</h2>
+
+  <div class="payment-card">
+
+    <h4 class="subtitle">Choose how you want to pay</h4>
+
+    <label class="payment-option">
+      <input type="radio" name="pay" value="card">
+      <span>Credit / Debit Card</span>
+    </label>
+
+    <label class="payment-option">
+      <input type="radio" name="pay" value="upi">
+      <span>UPI / Google Pay</span>
+    </label>
+
+    <label class="payment-option">
+      <input type="radio" name="pay" value="net">
+      <span>Net Banking</span>
+    </label>
+
+    <button class="payment-btn" (click)="initiatePayment()">
+      Pay $79
+    </button>
+
+
+  </div>
+</div>

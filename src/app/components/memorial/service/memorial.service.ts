@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../../environment/environment';
 import { HttpClient } from '@angular/common/http';
+import { AuthService } from '../../../core/interceptor/auth.service';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +14,7 @@ export class MemorialService {
   private StripeUrl = `${environment.apiUrl}/stripe`
 
   constructor(
-    private http: HttpClient
+    private http: HttpClient, private auth: AuthService
   ) { }
 
   createMemorial(itm: any) {
@@ -62,4 +64,61 @@ export class MemorialService {
   createPayment(itm: any){
     return this.http.post(`${this.StripeUrl}/create-payment-intent`, itm)
   }
+
+  saveDraft(formData: FormData | any) {
+  return this.http.post(`${this.BaseUrl}/save-draft`, formData);
+  }
+
+  getDraft(slug: string) {
+    return this.http.get(`${this.BaseUrl}/get-draft/${slug}`);
+  }
+
+// ===== Biography APIs =====
+
+// addBiography(slug: string, description: string) {
+//   return this.http.post(`${environment.apiUrl}/biography/${slug}`, {
+//     description
+//   });
+// }
+
+// updateBiography(slug: string, description: string) {
+//   return this.http.patch(`${environment.apiUrl}/biography/${slug}`, {
+//     description
+//   });
+// }
+
+getBiography(slug: string) {
+  return this.http.get(`${environment.apiUrl}/biography/${slug}`);
+}
+
+submitDraft(body: any) {
+  const email = this.auth.getUserEmail();
+
+  return this.http.post(
+    `${environment.apiUrl}/memories/submit-draft?email=${email}`,
+    body
+  );
+}
+
+generateQr(finalMemorialUrl: string, filename: string) {
+  const url = `${environment.apiUrl}/qr/generate?link=${encodeURIComponent(finalMemorialUrl)}`;
+
+  const body = {
+    link: finalMemorialUrl,
+    filename: filename
+  };
+
+  return this.http.post(url, body, {
+    headers: {
+      Authorization: `Bearer ${this.auth.getToken()}`
+    }
+  });
+}
+
+
+getQr(filename: string): Observable<Blob> {
+  return this.http.get(`${environment.apiUrl}/qr/?filename=${filename}`,
+    { responseType: 'blob'}
+  )
+}
 }

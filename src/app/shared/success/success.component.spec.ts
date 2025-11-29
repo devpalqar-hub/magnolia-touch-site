@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SuccessComponent } from './success.component';
+import { SuccessComponent } from './memorial-success.component';
 
 describe('SuccessComponent', () => {
   let component: SuccessComponent;

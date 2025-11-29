@@ -1,259 +1,470 @@
-/* Container */
+/* =========================================
+   GLOBAL
+========================================= */
+body {
+  background-color: #FBF9F6;
+}
+
+/* Main Container */
 .container-fluid.memorial-form {
-    margin: 40px auto;
-    padding: 20px;
-    max-width: 950px;
-    font-family: "Inter", sans-serif;
-    color: #2b2b2b;
+  font-family: "poppins", sans-serif;
+  color: #2b2b2b;
+  background-color: #F5F1ED;
+  padding-top: 50px;
+  width: 100%;
+  padding-bottom: 100px;
 }
 
-/* Titles */
-.form-title {
-    text-align: center;
-    margin-bottom: 8px;
-    font-size: 32px;
-    font-weight: 700;
-    color: #1c1c1c;
-    letter-spacing: 0.5px;
+/* =========================================
+   Autosave Pill
+========================================= */
+.auto-save-pill {
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 20px;
+  width: 179px;
+  height: 36px;
+  padding: 8px 13px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #616161;
+  background: white;
+  border: 1px solid #c69f5726;
+  border-radius: 12px;
+  text-align: center;
 }
 
-.form-subtitle {
-    text-align: center;
-    margin-bottom: 35px;
-    font-size: 17px;
-    color: #666;
-    font-weight: 400;
+/* =========================================
+   Form Card
+========================================= */
+.card-content {
+  width: 896px;
+  margin: auto;
+  height: auto;
+  background: #ffffff;
+  padding: 40px 50px;
+  border-radius: 22px;
+  border: 1px solid #E9DCC5;
+  text-align: center;
 }
 
-/* Wrapper Card */
-.form-wrapper {
-    border: none;
-    border-radius: 18px;
-    padding: 35px 40px;
-    background: #fff;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+/* Headings */
+.head {
+  font-size: 30px;
+  font-weight: 600;
+  margin: 15px 0;
 }
 
-/* Progress Steps */
-.progress-steps {
-    display: flex;
-    justify-content: center;
-    gap: 14px;
-    margin-bottom: 30px;
+.subhead {
+  font-size: 16px;
+  color: #8A8A8A;
+  margin-bottom: 25px;
 }
 
-.progress-steps div {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    border: 2px solid #c0a36e;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #c0a36e;
-    font-weight: 600;
-    font-size: 15px;
-    background: #fff;
-    transition: all 0.3s ease;
+/* =========================================
+   Profile Upload
+========================================= */
+.profile-photo {
+  font-size: 14px;
+  font-weight: 500;
 }
 
-.progress-steps div.active {
-    background: #c0a36e;
-    color: #fff;
-    box-shadow: 0 0 12px rgba(192, 163, 110, 0.5);
-    transform: scale(1.05);
+.profile-circle {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: #faf5ef;
+  border: 3px solid #e2d4bd;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  overflow: hidden;
 }
 
-/* Step Wrapper */
-.step {
-    animation: fadeIn 0.35s ease-in-out;
-    margin-top: 15px;
+.profile-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-/* Labels */
+.profile-circle .upload-icon {
+  width: 32px !important;
+  height: 32px !important;
+  object-fit: contain !important;
+  color: #8A8A8A;
+}
+
+.hint {
+  color: #a7a7a7;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+/* =========================================
+   Inputs
+========================================= */
+.form-inner {
+  margin-top: 25px;
+}
+
+.form-icon-text {
+  position: relative;
+  width: 100%;
+}
+
 label {
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: 6px;
-    color: #333;
-    display: block;
+  display: block;
+  text-align: left;
+  margin-bottom: 6px;
+  font-weight: 500;
+  font-size: 14px;
 }
 
-/* Inputs */
 .form-control {
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 14px;
-    width: 100%;
-    transition: border 0.25s ease, box-shadow 0.25s ease;
-    background-color: #fafafa;
+  padding: 12px 14px;
+  border-radius: 20px;
+  border: 1px solid #C9A86A13;
+  background: #fdfaf6;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .form-control:focus {
-    border-color: #c0a36e;
-    background-color: #fff;
-    box-shadow: 0 0 0 3px rgba(192, 163, 110, 0.2);
-    outline: none;
+  border-color: #c0a36e;
+  box-shadow: 0 0 0 3px rgba(192,163,110,0.25);
 }
 
-/* Section Headings */
-.section-heading {
-    margin: 28px 0 18px;
-    font-size: 20px;
-    font-weight: 700;
-    color: #1c1c1c;
-    border-left: 4px solid #c0a36e;
-    padding-left: 10px;
+/* Error */
+.error {
+  font-size: 12px;
+  color: #d9534f;
+  margin-top: -10px;
+  margin-bottom: 10px;
+  text-align: left;
 }
 
-/* Gallery Preview */
-.gallery-preview {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
+/* =========================================
+   Buttons
+========================================= */
+.buttons-row {
+  display: flex;
+  margin: 25px 296px 0px 296px;
 }
 
-.gallery-preview .preview-img img {
-    width: 120px;
-    height: 120px;
-    object-fit: cover;
-    border-radius: 10px;
-    border: 1px solid #ddd;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
-    transition: transform 0.2s ease;
+.prev-btn,
+.next-btn {
+  padding: 12px 24px;
+  border-radius: 99px;
+  font-weight: 500;
+  font-size: 14px;
+  transition: background 0.3s ease;
 }
 
-.gallery-preview .preview-img img:hover {
-    transform: scale(1.05);
+.prev-btn {
+  background: #f4f4f4;
+  color: #616161;
+  border: 1px solid #C9A86A26;
 }
 
-/* Buttons */
-.submit-btn,
-.back-btn,
-.add-btn,
-.remove-btn {
-  padding: 10px 24px;
-  border-radius: 10px;
+.prev-btn:hover {
+  background-color: #c0a36e;
+}
+
+.next-btn {
+  background: #c0a36e;
+  color: #FFFFFF;
+  border: none;
+  margin-left: auto;
+}
+
+.next-btn:hover {
+  background: #a78853;
+}
+
+textarea[formcontrolname="journey"] {
+    border: 1px solid #D4D4D4;
+    height: 300px;
+}
+
+textarea[formcontrolname="journey"]::placeholder {
+  color: #8A8A8A;
+  font-weight: 400;
+  font-size: 14px;
+}
+
+.journey-tip {
+  color: #8A8A8A;
+  font-weight: 400;
+  font-size: 14px;
+  text-align: left;
+}
+
+.journey-prompt {
+  padding: 24px 24px 24px;
+  gap: 12px;
+  background-color: #F5F1ED80;
+  text-align: left;
+  border-radius: 20px;
+}
+
+.journey-prompt p {
   font-size: 14px;
   font-weight: 600;
-  transition: all 0.25s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  color: #3D3D3D;
+  padding-left: 15px;
 }
 
-/* Submit (Primary Action) */
-.submit-btn {
-  background: #c0a36e;
-  color: #fff;
-  border: none;
-}
-.submit-btn:hover {
-  background: #a8844c;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(168, 132, 76, 0.25);
-}
-
-/* Back (Neutral Action) */
-.back-btn {
-  background: #f5f5f5;
-  color: #444;
-  border: 1px solid #ddd;
-}
-.back-btn:hover {
-  background: #e5e5e5;
-  color: #222;
-  transform: translateY(-2px);
-}
-
-/* Add (Outline Action) */
-.add-btn {
-  background: #fdfaf6;
-  color: #c0a36e;
-  border: 1px solid #c0a36e;
-}
-.add-btn:hover {
-  background: #c0a36e;
-  color: #fff;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(192, 163, 110, 0.25);
-}
-
-/* Remove (Danger Action) */
-.remove-btn {
-  background: #fdf3f3;
-  color: #d9534f;
-  border: 1px solid #f1c0c0;
-}
-.remove-btn:hover {
-  background: #d9534f;
-  color: #fff;
-  border-color: #d9534f;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(217, 83, 79, 0.25);
-}
-.remove-btn i {
+.journey-prompt li {
+  color: #8A8A8A;
+  font-weight: 400;
   font-size: 14px;
+  padding-bottom: 5px;
 }
 
-/* Errors */
-.error {
-    color: #d9534f;
-    font-size: 12px;
-    margin-top: 4px;
-    font-weight: 500;
+.family-card {
+  background: #F5F1ED4D;
+  border: 1px solid #D4D4D4;
+  border-radius: 18px;
+  padding: 24px 24px 24px;
+  margin-bottom: 20px;
 }
 
-/* Animations */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(15px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.family-card-header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  margin-bottom: 10px;
 }
 
-/* Step-specific modifiers */
-.step-journey textarea {
-    min-height: 160px;
+.family-card-header p {
+  font-weight: 400;
+  font-size: 14px;
+  color: #8A8A8A
 }
 
-.step-family .row,
-.step-events .row {
-    margin-bottom: 12px;
+.delete-icon {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
 }
 
-.step-gallery input[type="file"] {
-    margin-bottom: 18px;
+.family-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
 }
 
-.step-preview pre {
-    background: #fafafa;
-    padding: 16px;
-    border-radius: 10px;
-    border: 1px solid #eee;
-    font-size: 13px;
-    line-height: 1.5;
+.add-member-btn {
+  width: 100%;
+  background: #faf5ef;
+  border: 1px solid #E9DCC5;
+  padding: 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
-/* Responsive */
+/* ================================
+   STEP 4: GALLERY UPLOAD
+================================ */
+
+/* Upload Box */
+.upload-box {
+  width: 100%;
+  height: 240px;
+  border: 2px solid #d8c8a5;
+  border-radius: 20px;
+  background: #F5F1ED80;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: 0.3s ease;
+  margin-bottom: 30px;
+}
+
+.upload-box:hover {
+  background-color: #f7f1e5;
+  border-color: #c0a36e;
+}
+
+.upload-img {
+  width: 48px;
+  margin-bottom: 12px;
+}
+
+.upload-title {
+  font-size: 18px;
+  font-weight: 600;
+  padding-top: 10px;
+  color: #3a3a3a;
+  margin: 0;
+}
+
+.upload-info {
+  font-size: 13px;
+  color: #8a8a8a;
+  margin-top: 10px;
+}
+
+/* Gallery Grid */
+.gallery-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.gallery-item {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e5dac4;
+  height: 140px;
+}
+
+.gallery-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Remove Button (X) */
+.remove-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+  line-height: 28px;
+  text-align: center;
+  padding: 0;
+  transition: 0.2s ease;
+}
+
+.remove-btn:hover {
+  background: #c33;
+}
+
+/* Mobile Responsive */
+@media (max-width: 576px) {
+  .upload-box {
+    height: 180px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 12px;
+  }
+
+  .gallery-item {
+    height: 110px;
+  }
+}
+
+
+/* =========================================
+   RESPONSIVE STYLES
+========================================= */
+
+/* --------- Large Tablets (1024px & below) --------- */
+@media (max-width: 1024px) {
+  .card-content {
+    width: 90%;
+    padding: 35px 30px;
+  }
+
+  .buttons-row {
+    margin: 25px 150px 0px 150px;
+  }
+}
+
+/* --------- Tablets (768px & below) --------- */
 @media (max-width: 768px) {
-    .form-wrapper {
-        padding: 22px;
-    }
+  .card-content {
+    width: 95%;
+    padding: 30px 25px;
+  }
 
-    .progress-steps div {
-        width: 34px;
-        height: 34px;
-        font-size: 13px;
-    }
+  .head {
+    font-size: 24px;
+  }
 
-    .form-title {
-        font-size: 26px;
-    }
+  .profile-circle {
+    width: 110px;
+    height: 110px;
+  }
+
+  .buttons-row {
+    margin: 25px 40px 0px 40px;
+  }
+}
+
+/* --------- Mobile Devices (576px & below) --------- */
+@media (max-width: 576px) {
+  .card-content {
+    width: 100%;
+    padding: 25px 18px;
+  }
+
+  .head {
+    font-size: 22px;
+  }
+
+  .subhead {
+    font-size: 14px;
+  }
+
+  .profile-circle {
+    width: 95px;
+    height: 95px;
+  }
+
+  .form-control {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .buttons-row {
+    margin: 25px 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .prev-btn,
+  .next-btn {
+    width: 48%;
+    padding: 12px 0;
+    font-size: 13px;
+  }
+}
+
+/* --------- Extra Small Phones (400px & below) --------- */
+@media (max-width: 400px) {
+  .head {
+    font-size: 20px;
+  }
+
+  .profile-circle {
+    width: 85px;
+    height: 85px;
+  }
+
+  .prev-btn,
+  .next-btn {
+    font-size: 12px;
+    padding: 10px 0;
+  }
 }

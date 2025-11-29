@@ -19,6 +19,8 @@ import { authGuard } from './core/guard/auth.guard';
 import { ContactComponent } from './components/contact/contact.component';
 import { PrivacypolicyComponent } from './shared/privacypolicy/privacypolicy.component';
 import { TermsAndConditionsComponent } from './shared/terms-and-conditions/terms-and-conditions.component';
+import { PaymentComponent } from './components/memorial/payment/payment.component';
+
 
 export const routes: Routes = [
     { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -31,15 +33,28 @@ export const routes: Routes = [
     { path: 'memorial', component: MemorialComponent },
     { path: 'memorial-about', component: JourneyComponent },
     { path: 'memorial-create', component: CreateComponent },
+    { path: 'memorial-create/:slug', component: CreateComponent },
     { path: 'memorial-summary', component: MemorialSummaryComponent },
+    { path: 'payment', component: PaymentComponent },
     { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
+    {
+      path: "memorial-success",
+      loadComponent: () =>
+        import('./components/memorial/memorial-success/memorial-success.component')
+         .then(m => m.MemorialSuccessComponent)
+    },
     { path: 'success', component: SuccessComponent },
     { path: 'failed', component: FailureComponent },
     { path: 'page/:id', component: DisplayComponent },
+    { path:'memorial/:slug', 
+      loadComponent: () => 
+        import('./components/memorial/view/memorial-view/memorial-view.component')
+          .then(m => m.MemorialViewComponent)
+     },
     { path: 'forgotpassword', component: ForgotpasswordComponent },
     { path: 'resetpassword', component: ResetpasswordComponent },
     { path: 'contact', component: ContactComponent },
     { path: 'privacypolicy', component: PrivacypolicyComponent},
     { path: 'termsandconditions', component: TermsAndConditionsComponent },
-    { path: '**', component: HomeComponent }
+    { path: '**', component: HomeComponent },
 ];

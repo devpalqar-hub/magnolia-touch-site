@@ -9,12 +9,13 @@
         <i class="bi bi-x-lg"></i>
     </button>
         <div class="headings">
-            <h2><span>WELCOME</span> BACK</h2>
+            <h2><span>Welome</span> Back</h2>
+            <p>Sign in to manage your memorials</p>
         </div>
 
         <div class="login">
             <div class="buttons">
-                <button [class.active]="isLogin" (click)="isLogin = true">Login</button>
+                <button [class.active]="isLogin" (click)="isLogin = true">Sign In</button>
                 <button [class.active]="!isLogin" (click)="isLogin = false">Sign Up</button>
             </div>
 
@@ -22,33 +23,40 @@
                 <!-- Login Form -->
                 <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="form animated-form"
                     [ngClass]="{ 'active': isLogin, 'inactive-left': !isLogin }">
-
-                    <input type="email" placeholder="Email" formControlName="email">
-                    <div class="error"
-                        *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.hasError('required')">
-                        Email is required
-                    </div>
-                    <div class="error"
-                        *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.hasError('email')">
-                        Invalid email format
+                    <div class="email-form">
+                        <p>Email Address</p>
+                        <input type="email" placeholder="Enter email here" formControlName="email">
+                        <div class="error"
+                            *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.hasError('required')">
+                            Email is required
+                        </div>
+                        <div class="error"
+                            *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.hasError('email')">
+                            Invalid email format
+                        </div>
                     </div>
 
                     <div class="password-wrapper">
-                        <input [type]="showLoginPassword ? 'text' : 'password'" placeholder="Password"
-                            formControlName="password">
-                        <i class="bi bi-eye toggle-password" (click)="showLoginPassword = !showLoginPassword"></i>
-                    </div>
-                    <div class="error"
-                        *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.hasError('required')">
-                        Password is required
-                    </div>
 
-                    <div class="forgot-password">
-                        <a [routerLink]="['/forgotpassword']" *ngIf="!isModal">Forgot Password?</a>
-                    </div>
+                         <div class="password-form">
+                           <p>Password</p>
+                            <input [type]="showLoginPassword ? 'text' : 'password'" placeholder="Enter Password here"
+                            formControlName="password">
+                            <i class="bi bi-eye toggle-password" (click)="showLoginPassword = !showLoginPassword"></i>
+                            <div class="error"
+                                *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.hasError('required')">
+                                Password is required
+                            </div>
+
+                            <div class="forgot-password">
+                                <a [routerLink]="['/forgotpassword']">Forgot Password?</a>
+                            </div>
+                         </div>
+
+                         </div>
 
                     <button type="submit" class="submit-btn" [disabled]="isLoadingLogin">
-                        <span *ngIf="!isLoadingLogin">Login</span>
+                        <span *ngIf="!isLoadingLogin">Sign In</span>
                         <span *ngIf="isLoadingLogin" class="spinner-border spinner-border-sm"></span>
                     </button>
                 </form>

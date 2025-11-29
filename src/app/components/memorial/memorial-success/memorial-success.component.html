@@ -1,0 +1,93 @@
+<div class="success-root">
+
+    <!-- ICON -->
+    <div class="success-icon-wrap">
+        <img src="/success-tick.png" alt="Success" class="success-icon">
+    </div>
+
+    <!-- TITLE -->
+    <h1 class="success-title">Memorial Created Successfully</h1>
+    <p class="success-subtitle">
+        A beautiful tribute has been created and is now live.
+    </p>
+
+    <!-- Back to Home -->
+    <div class="back-home" routerLink="/home">
+        <img src="/home-icon.png" class="home-icon"> Back to Home
+    </div>
+
+    <!-- QR CARD -->
+    <div class="card qr-card">
+        <h3>Your Memorial QR Code</h3>
+        <p class="qr-sub">Scan to visit the memorial page</p>
+
+        <div class="qr-box" *ngIf="qrUrl && !loading">
+          <img [src]="qrUrl" alt="Memorial QR Code" class="qr-img">
+        </div>
+
+        <div class="qr-box" *ngIf="loading">
+          <p>Generating QR code...</p>
+        </div>
+        
+        <div class="qr-buttons">
+            <button class="btn-primary" (click)="downloadQR()" [disabled]="!qrUrl">
+                ⬇ Download QR Code
+            </button>
+            <button class="btn-outline" (click)="shareMemorial()" [disabled]="!memorialUrl">
+                🔗 Share Memorial
+            </button>
+            <!-- ✅ NEW: View Memorial Button -->
+            <button class="btn-primary" (click)="viewMemorial()" *ngIf="!loading && slug">
+                👁️ View Memorial Page
+            </button>
+        </div>
+    </div>
+
+    <!-- PAGE LINK CARD -->
+    <div class="card link-card">
+        <p class="section-label">Memorial Page URL</p>
+
+        <input type="text" readonly class="link-input"
+               [value]="memorialUrl">
+
+        <button class="btn-small" (click)="copyLink()" [disabled]="!memorialUrl">
+            📋 Copy Link
+        </button>
+
+        <p class="helper-text">
+            Share this link with family and friends so they can visit and honor the memory.
+        </p>
+    </div>
+
+    <!-- WHAT HAPPENS NEXT -->
+    <div class="card next-card">
+
+        <h3 class="next-title">What Happens Next?</h3>
+
+        <div class="next-item">
+            <img src="/mail-icon.png" class="next-icon">
+            <div>
+                <p class="item-title">Confirmation Email Sent</p>
+                <p class="item-desc">A confirmation email has been sent with your memorial details.</p>
+            </div>
+        </div>
+
+        <div class="next-item">
+            <img src="/box-icon.png" class="next-icon">
+            <div>
+                <p class="item-title">Physical QR Plaque in Production</p>
+                <p class="item-desc">Your QR plaque will be crafted and shipped in 5–7 business days.</p>
+            </div>
+        </div>
+
+        <div class="next-item">
+            <img src="/globe-icon.png" class="next-icon">
+            <div>
+                <p class="item-title">Memorial Page Live</p>
+                <p class="item-desc">Anyone with the link or QR code can view the memorial page.</p>
+            </div>
+        </div>
+
+    </div>
+
+</div>

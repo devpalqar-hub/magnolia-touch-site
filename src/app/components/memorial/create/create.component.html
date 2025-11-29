@@ -1,216 +1,357 @@
 <app-header></app-header>
 
 <div class="container-fluid memorial-form">
-    <h2 class="form-title">Create Memorial Page</h2>
-    <h2 class="form-subtitle">Share memories, stories, and celebrate a life well-lived</h2>
 
-    <!-- Progress Steps -->
-    <div class="progress-steps">
-        <div *ngFor="let s of [1,2,3,4,5,6]" [class.active]="s <= step">{{ s }}</div>
+  <!-- Step Progress -->
+  <app-step-progress
+    [currentStep]="stepNumber"
+    [totalSteps]="7"
+    [stepLabels]="[
+      'Basic Information',
+      'Life Journey',
+      'Family Members',
+      'Photo Gallery',
+      'Life Events',
+      'Preview & Submit'
+    ]"
+  ></app-step-progress>
+
+  <div *ngIf="step === 1" class="step step-basic">
+    <div class="auto-save-pill">Auto Saving enabled</div>
+
+    <div class="card-content">
+
+      <div class="icon"><img src="/create-icon.png" /></div>
+
+      <h2 class="head">Let's begin with the basics</h2>
+      <p class="subhead">Share the essential details about your loved one</p>
+      <p class="profile-photo">Profile Photo</p>
+      <!-- Profile Photo Circle -->
+      <div class="profile-circle" (click)="triggerProfileInput()">
+        <ng-container *ngIf="profilePreviewUrl; else uploadIcon">
+          <img [src]="profilePreviewUrl" alt="profile">
+        </ng-container>
+        <ng-template #uploadIcon>
+          <img class="upload-icon" src="/File-Upload.png" />
+        </ng-template>
+      </div>
+
+      <p class="hint">Click to upload a photo</p>
+
+      <input
+        #profileFile
+        type="file"
+        hidden
+        accept="image/*"
+        (change)="onPhotoSelected($event)"
+      />
+
+      <form [formGroup]="memorialForm" class="form-inner">
+        <label>Full Name *</label>
+        <div class="form-icon-text">
+        <input type="text"
+            class="form-control"
+            placeholder="e.g., Margaret Rose Smith"
+            formControlName="fullName">
+        </div>
+        <div class="error" *ngIf="hasError('fullName','required')">Required</div>
+        <div class="form-icon-text">
+             <label>Date of Birth *</label>
+        </div>
+        <input class="form-control"
+        ngbDatepicker
+        #dob="ngbDatepicker"
+        readonly
+        (click)="dob.toggle()"
+        formControlName="dob"
+        placeholder="YYYY-MM-DD"
+        [minDate]="minDob"
+        [maxDate]="maxDob"
+        (dateSelect)="onDobSelect($event)">
+
+        <div class="error" *ngIf="hasError('dob','required')">Required</div>
+
+        <label>Date of Passing *</label>
+        <input class="form-control"
+          ngbDatepicker
+          #dop="ngbDatepicker"
+          readonly
+          (click)="dop.toggle()"
+          formControlName="dop"
+          placeholder="YYYY-MM-DD"
+          [minDate]="minDop"
+          [maxDate]="maxDop">
+
+        <div class="error" *ngIf="hasError('dop','required')">Required</div>
+
+        <label>Place of Rest *</label>
+        <input type="text" class="form-control"
+          placeholder="e.g., Greenwood Cemetery, Los Angeles, CA"
+          formControlName="placeOfRest">
+        <div class="error" *ngIf="hasError('placeOfRest','required')">Required</div>
+
+      </form>
+    </div>
+        <div class="buttons-row">
+          <button type="button" class="prev-btn" (click)="prevStep()" [disabled]="step===1"><img src="/arrow-left-icon.png" /> Previous</button>
+          <button type="button" class="next-btn" (click)="nextStep()">Next Step <img src="/arrow-right-icon.png" /></button>
+        </div>
+  </div>
+
+<!-- STEP 2: JOURNEY -->
+<div *ngIf="step === 2" class="step step-journey">
+  <div class="auto-save-pill">Auto Saving enabled</div>
+  <form [formGroup]="memorialForm" class="form-inner">
+    <div class="card-content">
+
+      <div class="icon"><img src="/journey-icon.png" /></div>
+
+      <h2 class="head">Tell their story</h2>
+      <p class="subhead">Share the journey that made their life special</p>
+      <label>Life Story *</label>
+      <textarea class="form-control" rows="8" formControlName="journey" 
+        placeholder="Share memories, accomplishments, passions, and what made them unique. This is your space to celebrate their life and the impact they had on others..."></textarea>
+      <div class="error" *ngIf="hasError('journey','required')">Required</div>
+      <p class="journey-tip">Tip: Include their personality, favorite memories, achievements, and the legacy they leave behind.</p>
+      <div class="journey-prompt">
+        <p>Writing prompts to help you:</p>
+        <ul>
+          <li>What were their passions and hobbies?</li>
+          <li>What values did they live by?</li>
+          <li>What is a favorite memory you have with them?</li>
+          <li>How did they impact the lives of others?</li>
+          <li>What would you want future generations to know about them?</li>
+        </ul>
+      </div>
+    </div>
+        <div class="buttons-row">
+          <button type="button" class="prev-btn" (click)="prevStep()"><img src="/arrow-left-icon.png" /> Previous</button>
+          <button type="button" class="next-btn" (click)="nextStep()">Next Step <img src="/arrow-right-icon.png" /></button>
+        </div>
+  </form>
+</div>
+
+<!-- STEP 3: FAMILY MEMBERS -->
+<div *ngIf="step === 3" class="step step-family">
+  <div class="auto-save-pill">Auto Saving enabled</div>
+
+  <div class="card-content">
+
+    <div class="icon"><img src="/family-icon.png" /></div>
+
+    <h2 class="head">Family connections</h2>
+    <p class="subhead">Add family members and loved ones to honor their relationships</p>
+
+    <!-- Loop through formArray -->
+    <div
+      class="family-card"
+      *ngFor="let member of familyMembers.controls; let i = index"
+      [formGroup]="asFormGroup(member)"
+    >
+      <div class="family-card-header">
+        <p>Family Member {{ i + 1 }}</p>
+        <img src="/close-icon.png" class="delete-icon" (click)="removeFamilyMember(i)" />
+      </div>
+
+      <div class="family-grid">
+        
+        <div class="field">
+          <label>Name</label>
+          <input class="form-control" formControlName="name" placeholder="e.g., John Smith" />
+          <div class="error" *ngIf="member.get('name')?.touched && member.get('name')?.invalid">
+            Required
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Relationship</label>
+          <input class="form-control" formControlName="relation" placeholder="e.g., Son, Daughter, Spouse" />
+          <div class="error" *ngIf="member.get('relation')?.touched && member.get('relation')?.invalid">
+            Required
+          </div>
+        </div>
+
+      </div>
     </div>
 
-    <form [formGroup]="memorialForm" class="form-wrapper">
+    <!-- Add new member -->
+    <button class="add-member-btn" type="button" (click)="addFamilyMember()">
+      + Add Another Family Member
+    </button>
 
-        <!-- STEP 1 -->
-        <div *ngIf="step === 1" class="step step-basic">
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label>First Name *</label>
-                    <input type="text" class="form-control" formControlName="firstName" placeholder="First Name">
-                    <div class="error" *ngIf="hasError('firstName','required')">Required</div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label>Last Name *</label>
-                    <input type="text" class="form-control" formControlName="lastName" placeholder="Last Name">
-                    <div class="error" *ngIf="hasError('lastName','required')">Required</div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label>Date of Birth *</label>
-                    <input class="form-control" ngbDatepicker #dob="ngbDatepicker" readonly (click)="dob.toggle()"
-                        formControlName="dob" [minDate]="{year:1900, month:1, day:1}" placeholder="YYYY-MM-DD">
-                    <div class="error" *ngIf="hasError('dob','required')">Required</div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label>Date of Passing *</label>
-                    <input class="form-control" ngbDatepicker #dop="ngbDatepicker" readonly (click)="dop.toggle()"
-                        formControlName="dop" [minDate]="{year:1900, month:1, day:1}" placeholder="YYYY-MM-DD">
-                    <div class="error" *ngIf="hasError('dop','required')">Required</div>
-                </div>
-                <div class="col-md-12 mb-3">
-                    <label>Location *</label>
-                    <input type="text" class="form-control" formControlName="location" placeholder="Location">
-                    <div class="error" *ngIf="hasError('location','required')">Required</div>
-                </div>
-                <div class="col-md-12 mb-3">
-                    <label>Profile Photo</label>
-                    <input type="file" class="form-control" (change)="onPhotoSelected($event)">
-                </div>
-            </div>
+  </div>
 
-            <h5 class="section-heading">Social Media Links</h5>
-            <div class="row">
-                <div class="col-md-4 mb-3">
-                    <input type="text" class="form-control" formControlName="facebook" placeholder="Facebook URL">
-                </div>
-                <div class="col-md-4 mb-3">
-                    <input type="text" class="form-control" formControlName="twitter" placeholder="Twitter URL">
-                </div>
-                <div class="col-md-4 mb-3">
-                    <input type="text" class="form-control" formControlName="instagram" placeholder="Instagram URL">
-                </div>
-            </div>
+  <div class="buttons-row">
+    <button type="button" class="prev-btn" (click)="prevStep()">
+      <img src="/arrow-left-icon.png" /> Previous
+    </button>
 
-            <div class="text-end">
-                <button type="button" class="btn submit-btn" (click)="nextStep()">Next</button>
-            </div>
-        </div>
-
-        <!-- STEP 2: Journey -->
-        <div *ngIf="step === 2" class="step step-journey">
-            <label>Journey *</label>
-            <textarea class="form-control" rows="8" formControlName="journey"></textarea>
-            <div class="error" *ngIf="hasError('journey','required')">Required</div>
-
-            <div class="d-flex justify-content-between mt-3">
-                <button type="button" class="btn back-btn" (click)="prevStep()">Previous</button>
-                <button type="button" class="btn submit-btn" (click)="nextStep()">Next</button>
-            </div>
-        </div>
-
-        <!-- STEP 3: Family Members -->
-        <div *ngIf="step === 3" class="step step-family">
-            <h4>Family Members</h4>
-            <div formArrayName="familyMembers">
-                <div *ngFor="let member of familyMembers.controls; let i=index" [formGroupName]="i"
-                    class="row align-items-center mb-2">
-
-                    <!-- Name -->
-                    <div class="col-md-5">
-                        <input class="form-control" formControlName="name" placeholder="Name">
-                        <div class="error"
-                            *ngIf="member.get('name')?.touched && member.get('name')?.hasError('required')">
-                            Name is required
-                        </div>
-                    </div>
-
-                    <!-- Relation (Dropdown) -->
-                    <div class="col-md-5">
-                        <select class="form-control" formControlName="relationship">
-                            <option value="">Select Relation</option>
-                            <optgroup label="Spouse">
-                                <option value="husband">Husband</option>
-                                <option value="wife">Wife</option>
-                            </optgroup>
-                            <optgroup label="Parents">
-                                <option value="father">Father</option>
-                                <option value="mother">Mother</option>
-                            </optgroup>
-                            <optgroup label="Siblings">
-                                <option value="brother">Brother</option>
-                                <option value="sister">Sister</option>
-                            </optgroup>
-                            <optgroup label="Grandparents / Grandchildren">
-                                <option value="grandfather">Grandfather</option>
-                                <option value="grandmother">Grandmother</option>
-                                <option value="grandson">Grandson</option>
-                                <option value="granddaughter">Granddaughter</option>
-                            </optgroup>
-                            <optgroup label="Children">
-                                <option value="son">Son</option>
-                                <option value="daughter">Daughter</option>
-                            </optgroup>
-                        </select>
-                        <div class="error"
-                            *ngIf="member.get('relation')?.touched && member.get('relation')?.hasError('required')">
-                            Relation is required
-                        </div>
-                    </div>
-
-                    <!-- Remove Button -->
-                    <div class="col-md-2 text-end">
-                        <button type="button" class="remove-btn" (click)="removeFamilyMember(i)">
-                            <i class="bi bi-x-circle"></i> Remove
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <button type="button" class="btn add-btn mt-2" (click)="addFamilyMember()">+ Add Member</button>
-
-            <div class="d-flex justify-content-between mt-3">
-                <button type="button" class="btn back-btn" (click)="prevStep()">Previous</button>
-                <button type="button" class="btn submit-btn" (click)="nextStep()">Next</button>
-            </div>
-        </div>
-
-        <!-- STEP 4: Life Events -->
-        <div *ngIf="step === 4" class="step step-events">
-            <h4>Major Life Events</h4>
-            <div formArrayName="lifeEvents">
-                <div *ngFor="let event of lifeEvents.controls; let i=index" [formGroupName]="i" class="row mb-2">
-                    <div class="col-md-4">
-                        <select class="form-control" formControlName="year">
-                            <option *ngFor="let y of years" [value]="y">{{y}}</option>
-                        </select>
-                        <div class="error"
-                            *ngIf="event.get('year')?.touched && event.get('year')?.hasError('required')">
-                            Year is required
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <input class="form-control" formControlName="event" placeholder="Event description">
-                        <div class="error"
-                            *ngIf="event.get('event')?.touched && event.get('event')?.hasError('required')">
-                            Event description is required
-                        </div>
-                    </div>
-                    <div class="col-md-2 text-end">
-                        <button type="button" class="remove-btn" (click)="removeLifeEvent(i)">
-                            <i class="bi bi-x-circle"></i> Remove
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <button type="button" class="btn add-btn mt-2" (click)="addLifeEvent()">+ Add Event</button>
-
-            <div class="d-flex justify-content-between mt-3">
-                <button type="button" class="btn back-btn" (click)="prevStep()">Previous</button>
-                <button type="button" class="btn submit-btn" (click)="nextStep()">Next</button>
-            </div>
-        </div>
-
-        <!-- STEP 5: Gallery -->
-        <div *ngIf="step === 5" class="step step-gallery">
-            <h4>Gallery Photos</h4>
-            <input type="file" class="form-control" (change)="onGallerySelected($event)" multiple>
-
-            <div *ngIf="galleryPreviews.length" class="gallery-preview mt-3 d-flex flex-wrap">
-                <div class="position-relative me-2 mb-2" *ngFor="let img of galleryPreviews; let i = index">
-                    <img [src]="img" alt="Gallery photo" class="img-thumbnail"
-                        style="width: 120px; height: 120px; object-fit: cover;">
-                    <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0"
-                        (click)="removeGalleryImage(i)" style="border-radius:50%; padding:2px 6px;">
-                        &times;
-                    </button>
-                </div>
-            </div>
-
-            <div class="d-flex justify-content-between mt-3">
-                <button type="button" class="btn back-btn" (click)="prevStep()">Previous</button>
-                <button type="button" class="btn submit-btn" (click)="nextStep()">Next</button>
-            </div>
-        </div>
-
-        <!-- STEP 6: Preview -->
-        <div *ngIf="step === 6" class="step step-preview">
-            <h4 class="form-title">Preview</h4>
-            <app-preview [memorialForm]="memorialForm"></app-preview>
-
-            <div class="d-flex justify-content-between mt-3">
-                <button type="button" class="btn back-btn" (click)="prevStep()">Previous</button>
-                <button type="submit" class="btn submit-btn" (click)="submitForm()">Submit</button>
-            </div>
-        </div>
-
-    </form>
+    <button type="button" class="next-btn" (click)="nextStep()">
+      Next Step <img src="/arrow-right-icon.png" />
+    </button>
+  </div>
 </div>
+
+<!-- STEP 4: PHOTO GALLERY -->
+<div *ngIf="step === 4" class="step step-gallery">
+
+  <div class="auto-save-pill">Auto Saving enabled</div>
+
+  <div class="card-content">
+
+    <div class="icon"><img src="/cherished-icon.png" /></div>
+
+    <h2 class="head">Cherished Memories</h2>
+    <p class="subhead">
+      Upload photos that celebrate their life and the moments you shared
+    </p>
+
+    <!-- Upload Box -->
+    <div class="upload-box"
+         (click)="galleryInput.click()"
+         (drop)="onGalleryDrop($event)"
+         (dragover)="onDragOver($event)">
+
+      <img src="/File-Upload.png" class="upload-img">
+
+      <p class="upload-title">Click to upload photos</p>
+
+      <p class="upload-info">or drag and drop<br>PNG, JPG up to 10MB each</p>
+      <!-- <p class="upload-info">PNG, JPG up to 10MB each</p> -->
+      <input
+        type="file"
+        multiple
+        accept="image/png, image/jpeg"
+        #galleryInput
+        hidden
+        (change)="onGalleryFilesSelected($event)">
+    </div>
+     <div class="journey-prompt">
+        <p>Photo suggestions:</p>
+        <ul>
+          <li>Include photos from different stages of their life</li>
+          <li>What values did they live by?</li>
+          <li>Add family gatherings and special occasions</li>
+          <li>Share moments that show their personality</li>
+          <li>Include places and activities they loved</li>
+        </ul>
+    </div>
+
+    <!-- Gallery Preview Grid -->
+    <div class="gallery-grid" *ngIf="galleryPreviewUrls.length > 0">
+      <div class="gallery-item" *ngFor="let img of galleryPreviewUrls; let i = index">
+
+        <img [src]="img" class="gallery-thumb">
+
+        <button class="remove-btn" (click)="removeGalleryImage(i)">
+          ✕
+        </button>
+
+      </div>
+    </div>
+
+  </div>
+
+  <div class="buttons-row">
+    <button type="button" class="prev-btn" (click)="prevStep()">
+      <img src="/arrow-left-icon.png" /> Previous
+    </button>
+    <button type="button" class="next-btn" (click)="nextStep()">
+      Next Step <img src="/arrow-right-icon.png" />
+    </button>
+  </div>
+
+</div>
+
+<!-- STEP 5: LIFE EVENTS -->
+<div *ngIf="step === 5" class="step step-events">
+
+  <div class="auto-save-pill">Auto Saving enabled</div>
+
+  <div class="card-content">
+
+    <div class="icon"><img src="/event-icon.png" /></div>
+
+    <h2 class="head">Life Events</h2>
+    <p class="subhead">Add important life events and achievements</p>
+
+    <!-- Loop Events -->
+    <div
+      class="event-card"
+      *ngFor="let ev of lifeEvents.controls; let i = index"
+      [formGroup]="asFormGroup(ev)"
+    >
+      <div class="family-card-header">
+        <p>Event {{ i + 1 }}</p>
+        <img src="/close-icon.png" class="delete-icon" (click)="removeLifeEvent(i)" />
+      </div>
+
+      <div class="family-grid">
+
+        <div class="field">
+          <label>Year *</label>
+          <input
+            class="form-control"
+            formControlName="year"
+            placeholder="e.g., 1995"
+          />
+          <div class="error" *ngIf="ev.get('year')?.touched && ev.get('year')?.invalid">
+            Required
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Event *</label>
+          <input
+            class="form-control"
+            formControlName="event"
+            placeholder="e.g., Graduated, Married, Started Career"
+          />
+          <div class="error" *ngIf="ev.get('event')?.touched && ev.get('event')?.invalid">
+            Required
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Add new event -->
+    <button class="add-member-btn" type="button" (click)="addLifeEvent()">
+      + Add Another Event
+    </button>
+
+  </div>
+
+  <div class="buttons-row">
+    <button type="button" class="prev-btn" (click)="prevStep()">
+      <img src="/arrow-left-icon.png" /> Previous
+    </button>
+
+    <button type="button" class="next-btn" (click)="nextStep()">
+      Next Step <img src="/arrow-right-icon.png" />
+    </button>
+  </div>
+
+</div>
+
+<div *ngIf="step === 6" class="step">
+  <div class="card-content">
+    <app-preview
+        [memorialForm]="memorialForm"
+        [profilePreview]="profilePreviewUrl"
+        [galleryPreviews]="galleryPreviewUrls">
+      </app-preview>
+  </div>
+  <div class="buttons-row">
+    <button type="button" class="prev-btn" (click)="prevStep()">
+      <img src="/arrow-left-icon.png" /> Previous
+    </button>
+    <button type="button" class="next-btn" (click)="submitForm()">
+      Finish <img src="/arrow-right-icon.png" />
+    </button>
+  </div>
+  </div>
+
+
+</div>
+<app-footer></app-footer>

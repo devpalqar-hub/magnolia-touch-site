@@ -1,97 +1,128 @@
-<div class="container preview-wrapper" *ngIf="data">
+<div class="preview-root">
 
-    <!-- Top Logos -->
-    <div class="logos d-flex justify-content-between align-items-center mb-5">
-        <img src="/logo.png" alt="Logo 1" />
-        <img src="/logo2.png" alt="Logo 2" />
+
+    <div class="header-top">
+      <div class="check-icon"><img src="/tick-icon.png" /></div>
+      <h2>Review your memorial</h2>
+      <p class="subtitle">Take a moment to review everything before proceeding to payment</p>
     </div>
 
-    <!-- Profile Card -->
-    <div class="profile-card card shadow-lg p-4 mb-5">
-        <div class="row align-items-center">
-            <div class="col-md-3 text-center mb-3 mb-md-0">
-                <img [src]="profilePhotoUrl" alt="Profile Photo" class="profile-photo" />
-            </div>
-            <div class="col-md-9 text-center text-md-start">
-                <h2 class="profile-name display-6 mb-3">
-                    {{ data.firstName }} {{ data.lastName }}
-                </h2>
-                <div class="d-flex flex-wrap justify-content-center justify-content-md-start profile-details">
-                    <p><i class="bi bi-calendar3 me-2"></i>{{ getFormattedDate(data.dob) }}</p>
-                    <p><i class="bi bi-calendar2-x me-2"></i>{{ getFormattedDate(data.dop) }}</p>
-                    <p><i class="bi bi-geo-alt me-2"></i>{{ data.location }}</p>
-                </div>
-            </div>
-        </div>
+
+  <!-- Basic Info -->
+<div class="preview-card basic">
+  <div class="card-title">
+    <img src="/basic-information.png" />
+    Basic Information
+  </div>
+
+  <div class="basic-grid">
+
+    <!-- Profile Photo -->
+    <div class="avatar">
+      <img [src]="profilePreview || '/assets/placeholder-profile.png'" alt="profile">
     </div>
 
-    <!-- Journey & Family -->
-    <div class="row mb-5">
-        <div class="col-12 mb-4">
-            <h5 class="section-title"><i class="bi bi-emoji-smile me-2"></i>Beautiful Life Journey</h5>
-            <div class="card section-card shadow-sm p-4">
-                <p class="text-muted mb-0">{{ data.journey }}</p>
-            </div>
+    <!-- Details -->
+    <div class="basic-details">
+
+      <div class="basic-details-left">
+
+        <!-- Full Name -->
+        <div>
+          <div class="label">Full Name</div>
+          <div class="name">{{ fullName }}</div>
         </div>
 
-        <div class="col-12 mb-4">
-            <h5 class="section-title"><i class="bi bi-people me-2"></i>Family Members</h5>
-            <div class="card section-card shadow-sm p-4">
-                <ul class="family-list mb-0">
-                    <li *ngFor="let member of data.familyMembers">
-                        <span class="fw-semibold">{{ member.name }}</span>
-                        <span class="text-muted">({{ member.relationship }})</span>
-                    </li>
-                </ul>
-            </div>
+        <!-- DOB & DOP row -->
+        <div class="row">
+          <div class="info-item">
+            <div class="label">Date of Birth</div>
+            <div class="value">{{ dob }}</div>
+          </div>
+
+          <div class="info-item">
+            <div class="label">Date of Passing</div>
+            <div class="value">{{ dop }}</div>
+          </div>
         </div>
+
+        <!-- Place -->
+        <div>
+          <div class="label">Place of Rest</div>
+          <div class="value">{{ placeOfRest }}</div>
+        </div>
+
+      </div>
+
     </div>
+  </div>
+</div>
 
-    <!-- Life Events & Gallery -->
-    <div class="row mb-5">
-        <div class="col-12 mb-4">
-            <h5 class="section-title"><i class="bi bi-clock-history me-2"></i>Life Events</h5>
-                <div class="timeline">
-                    <div *ngFor="let event of data.lifeEvents; let i = index"
-                        [ngClass]="{'timeline-container': true, 'left': i % 2 === 0, 'right': i % 2 !== 0}">
-                        <div class="timeline-content">
-                            <h6>{{ event.year }}</h6>
-                            <p>{{ event.event }}</p>
-                        </div>
-                    </div>
-                </div>
-        </div>
 
-        <div class="col-12 mb-4">
-            <h5 class="section-title"><i class="bi bi-images me-2"></i>Gallery</h5>
-            <div class="gallery-grid single-column">
-                <div *ngFor="let img of galleryUrls.slice(0, 6)" class="gallery-item">
-                    <img [src]="img" alt="gallery image" />
-                </div>
-            </div>
-            <div class="text-center mt-3" *ngIf="galleryUrls.length > 6">
-                <button class="btn btn-outline-dark premium-btn" (click)="openGalleryModal(galleryModal)">
-                    View Full Gallery
-                </button>
-            </div>
-        </div>
-
-        <!-- Modal Template -->
-        <ng-template #galleryModal let-modal>
-            <div class="modal-header">
-                <h5 class="modal-title">Full Gallery</h5>
-                <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
-            </div>
-            <div class="modal-body">
-                <div class="container-fluid">
-                    <div class="row g-3">
-                        <div class="col-6" *ngFor="let img of galleryUrls">
-                            <img [src]="img" alt="Gallery Image" class="img-fluid rounded shadow-sm w-100">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </ng-template>
+  <!-- Journey -->
+  <div class="preview-card journey">
+    <div class="card-title"><img src="/life-journey.png" /> Life Journey</div>
+    <div class="journey-body">
+      <p *ngFor="let line of (journey || '').split('\n')" class="journey-line">
+        {{ line || '' }}
+      </p>
     </div>
+  </div>
+
+  <!-- Family members -->
+  <div class="preview-card family">
+    <div class="card-title"><img src="/family.png" /> Family Members ({{ familyMembers.length }})</div>
+
+    <div class="family-grid">
+      <ng-container *ngFor="let m of familyMembers; let i=index">
+        <div class="family-item">
+             <img class="love-icon" src="/love.png" />
+             <div>
+                <div class="family-name">{{ m.name }}</div>
+                <div class="family-rel">{{ m.relation || m.relationship }}</div>
+             </div>
+
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Life Events (timeline alternating left/right) -->
+  <div class="preview-card events">
+    <div class="card-title"><img src="/life-journey.png" /> Life Event</div>
+
+    <div class="timeline">
+      <div class="timeline-line"></div>
+
+      <ng-container *ngFor="let ev of lifeEvents; let idx = index">
+        <div class="timeline-item" [class.right]="idx % 2 === 1" [class.left]="idx % 2 === 0">
+
+         <div class="timeline-node"></div>
+        
+          <div class="family-item">
+            <img class="love-icon" src="/love.png" />
+            <div>
+                <div class="ev-title">{{ ev.event || ev.eventDescription || 'Event' }}</div>
+                <div class="ev-sub">{{ ev.year || ev.date || '' }}</div>
+            </div>
+
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Photo Gallery -->
+  <div class="preview-card gallery">
+    <div class="card-title"><img src="/gallery.png" /> Photo Gallery ({{ galleryPreviews.length }})</div>
+
+    <div class="gallery-row">
+      <ng-container *ngFor="let g of galleryPreviews; let i = index">
+        <div class="gallery-thumb">
+          <img [src]="g" alt="gallery {{i}}">
+        </div>
+      </ng-container>
+    </div>
+  </div>
 
 </div>

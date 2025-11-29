@@ -1,74 +1,100 @@
 <app-header></app-header>
 
-<div class="container-fluid">
-
-    <div class="headings">
-        <h1>A New Way to Remember</h1>
-        <p>Connect families and celebrate lives through beautiful QR powered memorials that preserve stories for years
-            to come.</p>
-        <div class="headings-buttons">
-            <button class="primary-btn" (click)="goTo('/memorial-about')">Digitalise Memories</button>
-            <!-- <button class="secondary-btn">Schedule Booking</button> -->
-        </div>
+<div class="memorial-page">
+  <div class="memorial-header">
+    <div class="highlighted-bar"><span>♡</span> Forever remembered, digitally preserved</div>
+    <h1>Keep their story alive with a<br>digital memorial</h1>
+    <p class="subtitle">
+      Create a heartfelt tribute page and QR code for your loved one — <br>
+      so their legacy lives on, anywhere, forever.
+    </p>
+    <div class="cta-buttons">
+      <button (click)="handleCreateMemorial()" class="primary-cta">Create Memorial Page</button>
+      <button class="secondary-cta">View Sample Page</button>
     </div>
-
-    <div class="quote">
-        <div class="quote-left">
-            <p class="quote-text">“A legacy doesn’t end with goodbye.
-                It lives in every memory, every story,
-                and every heart it touched.”</p>
-            <p class="quote-author">—Anonymous</p>
-        </div>
-        <div class="quote-right">
-            <img src="/logobg.png" alt="">
-        </div>
+  </div>
+  
+  <section class="how-it-works">
+    <h2>How It Works</h2>
+    <p class="subtitle2">
+        A simple, guided process to honor your loved one
+    </p>
+    <div class="hiw-cards">
+      <div class="hiw-card">
+        <div class="hiw-icon"><img src="/icon1.png" /></div>
+        <div class="hiw-title">Create</div>
+        <div class="hiw-desc">Fill out a simple guided form with photos, life story, testimonials</div>
+      </div>
+      <div class="hiw-card">
+        <div class="hiw-icon"><img src="/icon2.png" /></div>
+        <div class="hiw-title">Personalize</div>
+        <div class="hiw-desc">Add family members, share media, submit memories to tell their story</div>
+      </div>
+      <div class="hiw-card">
+        <div class="hiw-icon"><img src="/icon3.png" /></div>
+        <div class="hiw-title">Receive QR</div>
+        <div class="hiw-desc">Get a unique QR code for plaques, keepsakes, or sharing</div>
+      </div>
+      <div class="hiw-card">
+        <div class="hiw-icon"><img src="/icon4.png" /></div>
+        <div class="hiw-title">Remember</div>
+        <div class="hiw-desc">Friends and family can scan and visit anytime, anywhere</div>
+      </div>
     </div>
+  </section>
 
-    <div class="your">
-        <div class="your-heading">
-            <h4>Your Journey to a Lasting Tribute</h4>
+  <section class="why-magnolia">
+    <div class="why-container">
+      <div class="why-text">
+        <h2>Why Magnolia Touch</h2>
+        <div>
+          <p class="main-text"><img class="tick-icon" src="/icon5.png"/> Preserve memories digitally with dignity and grace</p>
+          <p class="sub-text">Every life deserves to be remembered beautifully</p>
+          <p class="main-text"><img class="tick-icon"  src="/icon5.png"/> Share moments that define a life well-lived</p>
+          <p class="sub-text">Celebrate the journey with photos, stories, and milestones</p>
+          <p class="main-text"><img class="tick-icon"  src="/icon5.png"/> Connect family and friends across generations</p>
+          <p class="sub-text">Keep memories alive for future generations to cherish</p>
+          <p class="main-text"><img class="tick-icon"  src="/icon5.png"/> Simple to set up, accessible anywhere</p>
+          <p class="sub-text">Create in minutes, access from any device, anytime</p>
         </div>
-        <div class="your-cards">
-            <div class="your-card">
-                <img src="/3.png" alt="">
-                <h5>Register on our Website</h5>
-                <p>Create your account in just a few
-                    simple steps. Get access to tools
-                    that help you build a lasting tribute
-                    to your loved one.</p>
-            </div>
-            <div class="your-card">
-                <img src="/2.png" alt="">
-                <h5>Design the Memorial Page</h5>
-                <p>Add photos, a biography, life milestones,
-                    and more. Personalize their memorial
-                    with heartfelt details that reflect who
-                    they were.</p>
-            </div>
-            <div class="your-card">
-                <img src="/1.png" alt="">
-                <h5>Share with a QR Code</h5>
-                <p>Place the QR sign at their resting place.
-                    Friends and family can scan it anytime to
-                    visit the digital memorial, share memories,
-                    and keep their legacy alive.</p>
-            </div>
-        </div>
-        <button (click)="goTo('/memorial-about')">Create Memorial</button>
+      </div>
+      <div class="why-image">
+        <img src="/memorial.png" alt="In Loving Memory" />
+      </div>
     </div>
+  </section>
 
-    <div class="ready">
-        <div class="ready-headings">
-            <h2>Ready to Honor Your Loved Ones?</h2>
-            <p>Let Magnolia Touch care for their resting place
-                with dignity, beauty, and compassion.</p>
+  <section class="memories-shared">
+    <h2>Memories Shared with Love</h2>
+    <p>See how families honor their loved ones</p>
+    <div class="memories-cards">
+      <div class="memory-card">
+        <div class="stars"><img src="/testimonial-heart.png" /></div>
+        <div class="quote">
+          "Magnolia Touch helped us create a beautiful tribute for my grandmother. The QR code on her headstone allows anyone to see her incredible life story."
         </div>
-        <div class="ready-buttons">
-            <button (click)="goTo('/memorial-about')">Create Memorial</button>
-            <button (click)="goTo('/cleaning')">Book Cleaning</button>
+        <div class="author">Sarah Mitchell<br><span class="location">California</span></div>
+      </div>
+      <div class="memory-card">
+        <div class="stars"><img src="/testimonial-heart.png" /></div>
+        <div class="quote">
+        "The process was so simple during such a difficult time. Now our family can share dad's stories with future generations."</div>
+        <div class="author">James Chan<br><span class="location">New York</span></div>
+      </div>
+      <div class="memory-card">
+        <div class="stars"><img src="/testimonial-heart.png" /></div>
+        <div class="quote">
+          "A perfect way to celebrate a life well-lived. The digital memorial is elegant and brings us comfort knowing it will last forever."
         </div>
+        <div class="author">Maria Rodriguez<br><span class="location">Washington</span></div>
+      </div>
     </div>
+  </section>
 
-</div>
-
+  <section class="hero-bottom">
+    <img src="/begin-legacy.png" />
+    <h2>Begin Creating Their Legacy Today</h2>
+    <p>Honor your loved one with a beautiful digital memorial that preserves their story for generations to come.</p>
+        <button (click)="handleCreateMemorial()" class="btn-create">Create Memorial Page</button>
+  </section>
 <app-footer></app-footer>

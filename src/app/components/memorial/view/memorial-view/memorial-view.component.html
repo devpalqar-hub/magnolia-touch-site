@@ -1,0 +1,55 @@
+<div *ngIf="loading" class="loading">
+  Loading memorial...
+</div>
+
+<div *ngIf="errorMsg && !loading" class="error">
+  {{ errorMsg }}
+</div>
+
+<div *ngIf="memorial && !loading" class="memorial-container">
+
+  <!-- Profile Section -->
+  <div class="profile">
+    <img [src]="memorial.profile_image" class="profile-photo">
+
+    <h1>{{ memorial.firstName }} {{ memorial.lastName }}</h1>
+    <p>{{ memorial.born_date }} - {{ memorial.death_date }}</p>
+    <p><strong>Resting at:</strong> {{ memorial.memorial_place }}</p>
+  </div>
+
+  <!-- Biography -->
+  <h2>Biography</h2>
+  <div *ngFor="let bio of memorial.biography">
+    <p>{{ bio.discription }}</p>
+  </div>
+
+  <!-- Family Members -->
+  <h2>Family</h2>
+  <ul>
+    <li *ngFor="let fam of memorial.family">
+      <strong>{{ fam.relationship }}:</strong> {{ fam.name }}
+    </li>
+  </ul>
+
+  <!-- Events -->
+  <h2>Life Events</h2>
+  <ul>
+    <li *ngFor="let ev of memorial.Events">
+      <strong>{{ ev.year }}:</strong> {{ ev.event }}
+    </li>
+  </ul>
+
+  <!-- Gallery -->
+  <h2>Gallery</h2>
+  <div class="gallery">
+    <img *ngFor="let g of memorial.gallery" [src]="g.link" class="gallery-image">
+  </div>
+
+  <!-- Social Links -->
+  <h2>Social Links</h2>
+  <ul>
+    <li *ngFor="let s of memorial.SocialLinks">
+      <a [href]="s.link" target="_blank">{{ s.socialMediaName || 'Link' }}</a>
+    </li>
+  </ul>
+</div>
