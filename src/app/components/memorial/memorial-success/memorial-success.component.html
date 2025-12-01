@@ -1,3 +1,5 @@
+<app-header></app-header>
+
 <div class="success-root">
 
     <!-- ICON -->
@@ -12,9 +14,9 @@
     </p>
 
     <!-- Back to Home -->
-    <div class="back-home" routerLink="/home">
+    <button class="back-home" routerLink="/home" routerLink="/memorial">
         <img src="/home-icon.png" class="home-icon"> Back to Home
-    </div>
+    </button>
 
     <!-- QR CARD -->
     <div class="card qr-card">
@@ -31,14 +33,10 @@
         
         <div class="qr-buttons">
             <button class="btn-primary" (click)="downloadQR()" [disabled]="!qrUrl">
-                ⬇ Download QR Code
+                <img src="/download-icon.png" /> Download QR Code
             </button>
             <button class="btn-outline" (click)="shareMemorial()" [disabled]="!memorialUrl">
-                🔗 Share Memorial
-            </button>
-            <!-- ✅ NEW: View Memorial Button -->
-            <button class="btn-primary" (click)="viewMemorial()" *ngIf="!loading && slug">
-                👁️ View Memorial Page
+                <img src="/share-icon.png" /> Share Memorial
             </button>
         </div>
     </div>
@@ -65,7 +63,7 @@
         <h3 class="next-title">What Happens Next?</h3>
 
         <div class="next-item">
-            <img src="/mail-icon.png" class="next-icon">
+            <img src="/container-icon1.png" class="next-icon">
             <div>
                 <p class="item-title">Confirmation Email Sent</p>
                 <p class="item-desc">A confirmation email has been sent with your memorial details.</p>
@@ -73,7 +71,7 @@
         </div>
 
         <div class="next-item">
-            <img src="/box-icon.png" class="next-icon">
+            <img src="/container-icon2.png" class="next-icon">
             <div>
                 <p class="item-title">Physical QR Plaque in Production</p>
                 <p class="item-desc">Your QR plaque will be crafted and shipped in 5–7 business days.</p>
@@ -81,7 +79,7 @@
         </div>
 
         <div class="next-item">
-            <img src="/globe-icon.png" class="next-icon">
+            <img src="/container-icon3.png" class="next-icon">
             <div>
                 <p class="item-title">Memorial Page Live</p>
                 <p class="item-desc">Anyone with the link or QR code can view the memorial page.</p>
@@ -91,3 +89,4 @@
     </div>
 
 </div>
+<app-footer></app-footer>

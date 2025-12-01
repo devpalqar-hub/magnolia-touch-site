@@ -114,13 +114,13 @@
     flex: 1;
     flex-direction: column;
     justify-content: flex-start;
-    align-items: start;
+    align-items: flex-start;
     padding-left: 10px;
 }
 
 .row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 2fr;
     gap: 100px;
     padding-bottom: 10px;
 }
@@ -128,6 +128,14 @@
 .basic-details .label {
   color: #8A8A8A;
   font-size: 14px;
+  display: flex;
+  align-items: flex-start;
+}
+
+.basic-details .Label {
+  color: #8A8A8A;
+  font-size: 14px;
+  padding-left: 18px;
 }
 
 .basic-details .name {
@@ -135,6 +143,7 @@
   color: #3D3D3D;
   font-size: 16px;
   margin-bottom: 8px;
+  align-items: flex-start;
 }
 
 .basic-details .value {
@@ -142,6 +151,7 @@
   font-weight: 400;
   font-size: 16px;
 }
+
 /* 
 
 .basic-details .row {
@@ -252,6 +262,7 @@
   color: #9b9b9b;
   font-size: 12px;
   margin-top: 6px;
+  align-items: flex-start;
 }
 
 /* photo gallery */

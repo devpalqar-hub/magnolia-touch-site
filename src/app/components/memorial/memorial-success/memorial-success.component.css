@@ -1,5 +1,49 @@
+/* CRITICAL: Force background color on EVERYTHING */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: #FBF9F6 !important;
+  min-height: 100%;
+}
+
+body {
+  background-color: #FBF9F6 !important;
+  height: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 100vh;
+}
+
+/* Force background on all Angular wrapper elements */
+app-root {
+  background-color: #FBF9F6 !important;
+  min-height: 100vh;
+  display: block;
+  width: 100%;
+}
+
+router-outlet {
+  display: none;
+}
+
+router-outlet + * {
+  background-color: #FBF9F6 !important;
+  min-height: 100vh;
+}
+
+/* Target any possible container elements */
+.app-container,
+.container,
+.main-content,
+[class*="container"],
+[class*="wrapper"] {
+  background-color: #FBF9F6 !important;
+}
 
 .success-root {
+    width: 100%;
     max-width: 720px;
     margin: 40px auto;
     padding: 20px;
@@ -8,14 +52,74 @@
     background-color: #FBF9F6;
 }
 
+/* Mobile adjustments */
+@media (max-width: 768px) {
+    .success-root {
+        margin: 20px auto;
+        padding: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .success-root {
+        margin: 10px auto;
+        padding: 10px;
+    }
+}
+
+/* Keyframe animations */
+@keyframes bounceIn {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .success-icon-wrap {
     display: flex;
     justify-content: center;
     margin-bottom: 10px;
+    animation: bounceIn 0.6s ease-out;
 }
 
 .success-icon {
     width: 60px;
+}
+
+@media (max-width: 480px) {
+    .success-icon {
+        width: 50px;
+    }
 }
 
 .success-title {
@@ -23,6 +127,19 @@
     font-size: 28px;
     font-weight: 600;
     margin-top: 10px;
+    animation: fadeInUp 0.6s ease-out 0.2s both;
+}
+
+@media (max-width: 768px) {
+    .success-title {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 480px) {
+    .success-title {
+        font-size: 22px;
+    }
 }
 
 .success-subtitle {
@@ -30,16 +147,35 @@
     color: #8a8a8a;
     font-size: 15px;
     margin-top: 5px;
+    animation: fadeInUp 0.6s ease-out 0.3s both;
+}
+
+@media (max-width: 480px) {
+    .success-subtitle {
+        font-size: 14px;
+        padding: 0 10px;
+    }
 }
 
 .back-home {
     font-size: 14px;
+    font-weight: 500;
+    font-family: 'lato';
     display: flex;
     align-items: center;
     gap: 6px;
-    color: #3d3d3d;
+    color: #5D5D5D;
+    background-color: #FBF9F6;
     cursor: pointer;
     margin: 20px 0 30px 0;
+    border: none;
+}
+
+@media (max-width: 480px) {
+    .back-home {
+        font-size: 13px;
+        margin: 15px 0 20px 0;
+    }
 }
 
 .home-icon {
@@ -51,20 +187,35 @@
     border-radius: 16px;
     padding: 24px;
     margin-bottom: 22px;
-    border: 1px solid #e9dcc5;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    border: 1px solid #E9DCC5;
+    animation: fadeInUp 0.6s ease-out backwards;
+}
+
+/* Stagger card animations */
+.qr-card {
+    animation-delay: 0.4s;
+}
+
+.link-card {
+    animation-delay: 0.5s;
+}
+
+.next-card {
+    animation-delay: 0.6s;
 }
 
 .qr-card h3 {
     text-align: center;
-    font-size: 18px;
+    font-size: 24px;
     font-weight: 600;
+    color: #2D2D2D;
 }
 
 .qr-sub {
     text-align: center;
-    color: #8a8a8a;
+    color: #5D5D5D;
     margin-bottom: 20px;
+    font-size: 16px;
 }
 
 .qr-box {
@@ -74,58 +225,117 @@
 }
 
 .qr-img {
-    width: 180px;
-    height: 180px;
+    width: 308px;
+    height: 308px;
     padding: 12px;
-    border-radius: 12px;
+    border-radius: 14px;
     background: #fff;
-    border: 1px solid #e9dcc5;
+    border: 1px solid #E8DCC8;
 }
 
 .qr-buttons {
     display: flex;
     justify-content: center;
-    gap: 12px;
+    gap: 16px;
+    flex-wrap: wrap;
 }
 
 .btn-primary {
-    background: #b88a32;
-    color: white;
+    background: #fff;
+    color: black;
+    border: 1px solid #111111;
     padding: 8px 16px;
     border-radius: 20px;
-    border: none;
     font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary:active:not(:disabled) {
+    transform: translateY(0);
 }
 
 .btn-outline {
     background: #fff;
-    border: 1px solid #b88a32;
-    color: #b88a32;
+    color: black;
+    border: 1px solid #111111;
     padding: 8px 16px;
     border-radius: 20px;
     font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-outline:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-outline:active:not(:disabled) {
+    transform: translateY(0);
 }
 
 .section-label {
-    font-weight: 600;
+    font-weight: 400;
+    font-size: 18px;
     margin-bottom: 10px;
+}
+
+.card.link-card {
+    background-color: #F5EFE6;
+    border: 1px solid #E9DCC5;
+    padding: 24px 24px 12px 24px;
 }
 
 .link-input {
     width: 100%;
     padding: 12px;
-    border-radius: 12px;
-    border: 1px solid #e9dcc5;
-    background: #fdf9f2;
-    font-size: 14px;
+    border-radius: 20px;
+    border: 1px solid #E9DCC5;
+    background: #fff;
+    font-size: 16px;
+    color: #C9A961;
+    box-sizing: border-box;
+}
+
+.btn-small {
+    margin-top: 10px;
+    width: 100%;
+    padding: 5px;
+    border-radius: 20px;
+    border: 1px solid #E9DCC5;
+    background: black;
+    font-size: 16px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-small:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn-small:active:not(:disabled) {
+    transform: translateY(0);
 }
 
 .helper-text {
-    color: #8a8a8a;
-    font-size: 13px;
+    color: #5D5D5D;
+    font-size: 14px;
     margin-top: 10px;
+}
+
+.card.next-card {
+    padding: 32px 32px 32px;
+    min-height: 296px;
 }
 
 .next-title {
@@ -143,16 +353,20 @@
 .next-icon {
     width: 30px;
     height: 30px;
+    margin-top: 5px;
+    flex-shrink: 0;
 }
 
 .item-title {
-    font-weight: 600;
+    font-weight: 400;
+    font-size: 16px;
+    color: #2D2D2D;
     margin-bottom: 3px;
 }
 
 .item-desc {
-    font-size: 13px;
-    color: #8a8a8a;
+    font-size: 14px;
+    color: #5D5D5D;
 }
 
 .loading-banner, .error-banner {

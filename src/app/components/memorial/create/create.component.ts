@@ -287,6 +287,14 @@ private loadDraft(slug: string): void {
         if (draft.profile_image) {
           this.profileImageUrl = draft.profile_image;
           this.profilePreviewUrl = draft.profile_image;
+          // Convert server image URL → File so backend receives the real file again
+          this.urlToFile(draft.profile_image, "profile.jpg")
+            .then(file => {
+              this.profilePhotoFile = file;   // store File so autosave + submit sends real file
+              console.log("📁 Converted server image into File:", file);
+            })
+            .catch((err) => console.error("Image conversion failed:", err));
+
           console.log('📷 Loaded existing profile image:', draft.profile_image);
         } else {
           
@@ -294,7 +302,6 @@ private loadDraft(slug: string): void {
           this.profilePreviewUrl = null;
         }
 
-        this.profilePhotoFile = null;
 
         setTimeout(() => {
           this.isInitialDraftLoaded = true;
@@ -487,13 +494,14 @@ onPhotoSelected(event: any) {
 
   const reader = new FileReader();
   reader.onload = (e: any) => {
-    this.profilePreviewUrl = e.target.result;
+  this.profilePreviewUrl = e.target.result;
 
-    if (this.isInitialDraftLoaded) {
-  
-      this.autoSave$.next();
-    }
-  };
+  // Delay autosave slightly to ensure file is ready
+  setTimeout(() => {
+    this.autoSave$.next();
+  }, 300);
+};
+
   reader.onerror = () => {
     this.alertService.showAlert({
       message: 'Failed to read image file',
@@ -563,9 +571,8 @@ private processSelectedFiles(files: File[]) {
     reader.onload = (e: any) => {
       this.galleryPreviewUrls.push(e.target.result);
 
-      if (this.isInitialDraftLoaded) {
         this.autoSave$.next();
-      }
+      
     };
     reader.onerror = () => {
   
@@ -627,7 +634,7 @@ removeGalleryImage(index: number) {
 }
 
 private loadGalleryFromDraft(draft: any) {
-  console.log('🖼️ Loading gallery from draft...');
+  console.log(' Loading gallery from draft...');
 
   this.galleryLocalFiles = [];
   this.galleryServerUrls = [];
@@ -641,7 +648,7 @@ private loadGalleryFromDraft(draft: any) {
 
   draft.gallery.forEach((item: any) => {
     const url = 
-      item?.url || item?.link || item?.path
+      item?.url || item?.link || item?.path ||
       (typeof item === 'string' ? item : null);
 
     if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
@@ -650,7 +657,7 @@ private loadGalleryFromDraft(draft: any) {
     }
   });
 
-  console.log('✅ Gallery loaded:', {
+  console.log(' Gallery loaded:', {
     existingGalleryUrls: this.galleryServerUrls.length,
     galleryPreviews: this.galleryPreviewUrls.length
   });
@@ -683,18 +690,18 @@ private saveDraft() {
 
     
     if (!hasBasicInfo && !hasMediaChanges && !hasContent) {
-      console.log('⏭️ Skipping autosave - no content');
+      console.log(' Skipping autosave - no content');
       return;
     }
 
     
     if (!hasBasicInfo && hasMediaChanges) {
-      console.warn('⚠️ Saving media without complete basic info');
+      console.warn(' Saving media without complete basic info');
     }
 
     const fd = new FormData();
 
-  
+    // Basic info
     fd.append("firstName", v.fullName || "");
 
     const bornDate = this.formatDate(v.dob);
@@ -707,9 +714,12 @@ private saveDraft() {
       fd.append("memorial_place", v.placeOfRest.trim());
     }
 
+    // Biography - Send as description only, not wrapped in array
     if (v.journey?.trim()) {
-      fd.append("biography", JSON.stringify([{ discription: v.journey.trim() }]));
-    }
+      fd.append("biography", JSON.stringify([
+      { discription: v.journey.trim() }
+    ]));
+  }
 
     const sanitizedFamily = this.sanitizeFamilyForPayload(v.familyMembers || []);
     fd.append("family", JSON.stringify(sanitizedFamily));
@@ -717,28 +727,22 @@ private saveDraft() {
     const events = (v.lifeEvents || []).map((e: any) => ({ year: e.year, event: e.event }));
     fd.append("events", JSON.stringify(events));
 
-    
+    // *** FIXED: Profile Image Handling ***
+    if (this.profilePhotoFile) {
+      fd.append("profile_image", this.profilePhotoFile, this.profilePhotoFile.name);
+    } 
+
+    // Gallery handling
     fd.append("existing_gallery", JSON.stringify(this.galleryServerUrls));
-
-    
-    this.galleryLocalFiles.forEach((file) => fd.append("gallery", file, file.name));
-
-if (this.profilePhotoFile) {
-  
-  fd.append("profile_image", this.profilePhotoFile);
-} else if (this.profilePreviewUrl || this.profileImageUrl) {
-  
-  fd.append("keep_existing_image", "true");
-} else {
-  
-  fd.append("remove_image", "true");
-}
-
+    this.galleryLocalFiles.forEach((file) => {
+      fd.append("gallery", file, file.name);
+    });
 
     if (this.currentSlug) fd.append("slug", this.currentSlug);
 
     console.log("🚀 Sending autosave request", {
       hasProfilePhoto: !!this.profilePhotoFile,
+      hasExistingProfileImage: !!this.profileImageUrl,
       newGalleryFiles: this.galleryLocalFiles.length,
       existingGalleryUrls: this.galleryServerUrls.length
     });
@@ -753,13 +757,13 @@ if (this.profilePhotoFile) {
 }
 
 private handleDraftSuccess(response: any) {
-  console.log(' Draft save response received', {
+  console.log('✅ Draft save response received', {
     isInitialLoad: this.isInitialLoad,
     hasProfileInResponse: !!response?.draft?.profile_image
   });
 
   if (!response?.draft) {
-    console.warn('No draft object in response');
+    console.warn('⚠️ No draft object in response');
     return;
   }
 
@@ -774,18 +778,22 @@ private handleDraftSuccess(response: any) {
     
     const urlSlug = this.route.snapshot.paramMap.get("slug");
     if (!urlSlug) {
-      console.log("Initial slug assignment — navigating:", newSlug);
+      console.log("🔗 Initial slug assignment — navigating:", newSlug);
       this.router.navigate(["/memorial-create", newSlug], { replaceUrl: true });
     }
   }
 
-  if (draft.profile_image) {
+  if (draft.profile_image && draft.profile_image !== this.profileImageUrl) {
+    console.log("📸 Server has new profile image:", draft.profile_image);
+
     this.profileImageUrl = draft.profile_image;
-    this.profilePreviewUrl = draft.profile_image;
-}
 
+    // Only override preview if not waiting on local upload
+    if (!this.profilePhotoFile) {
+      this.profilePreviewUrl = draft.profile_image;
+    }
+  }
 
-  // Smart gallery sync
   if (draft.gallery && !this.isInitialLoad) {
     const hadLocalFiles = this.galleryLocalFiles.length > 0;
     
@@ -806,33 +814,17 @@ private handleDraftSuccess(response: any) {
       }
     });
 
-    console.log(` Gallery synced: ${this.galleryServerUrls.length} images`, 
+    console.log(`🖼️ Gallery synced: ${this.galleryServerUrls.length} images`, 
                 hadLocalFiles ? '(uploaded new files)' : '');
   }
-  
+
   this.isInitialLoad = false;
 }
 
-private handleDraftError(error: any) {
-  console.error('Draft save failed', error);
-
-  if (error?.status === 403) {
-    this.clearStorageAndRedirect();
-  }
-}
-
-private formatDate(dateObj: any): string {
-  if (!dateObj) return '';
-  const y = dateObj.year;
-  const m = ('0' + dateObj.month).slice(-2);
-  const d = ('0' + dateObj.day).slice(-2);
-  return `${y}-${m}-${d}`;
-}
-
-private parseAPIDate(dateStr?: string): any {
-  if (!dateStr) return null;
-  const [year, month, day] = dateStr.split('-').map(Number);
-  return { year, month, day };
+private async urlToFile(url: string, filename: string): Promise<File> {
+  const res = await fetch(url);
+  const blob = await res.blob();
+  return new File([blob], filename, { type: blob.type || "image/jpeg" });
 }
 
 async submitForm() {
@@ -874,11 +866,11 @@ async submitForm() {
     formData.append("memorial_place", v.placeOfRest.trim());
   }
 
-  if (v.journey?.trim()) {
-    formData.append(
-      "biography",
-      JSON.stringify([{ discription: v.journey.trim() }])
-    );
+  // Biography as plain description
+    if (v.journey?.trim()) {
+      formData.append("biography", JSON.stringify([
+      { discription: v.journey.trim() }
+    ]));
   }
 
   formData.append("family", JSON.stringify(sanitizedFamily));
@@ -895,12 +887,12 @@ async submitForm() {
     formData.append("slug", this.currentSlug);
   }
 
+  // Profile image handling
   if (this.profilePhotoFile) {
-    formData.append("profile_image", this.profilePhotoFile);
-  } else if (this.profileImageUrl) {
-    formData.append("keep_existing_image", "true");
+    formData.append("profile_image", this.profilePhotoFile, this.profilePhotoFile.name);
   }
 
+  // Gallery handling
   this.galleryLocalFiles.forEach((file) => {
     formData.append("gallery", file, file.name);
   });
@@ -927,6 +919,31 @@ async submitForm() {
     this.router.navigate(["/memorial-summary"], { state: payload });
   }
 }
+
+
+private handleDraftError(error: any) {
+  console.error('Draft save failed', error);
+
+  if (error?.status === 403) {
+    this.clearStorageAndRedirect();
+  }
+}
+
+private formatDate(dateObj: any): string {
+  if (!dateObj) return '';
+  const y = dateObj.year;
+  const m = ('0' + dateObj.month).slice(-2);
+  const d = ('0' + dateObj.day).slice(-2);
+  return `${y}-${m}-${d}`;
+}
+
+private parseAPIDate(dateStr?: string): any {
+  if (!dateStr) return null;
+  const [year, month, day] = dateStr.split('-').map(Number);
+  return { year, month, day };
+}
+
+
 
 asFormGroup(control: AbstractControl): FormGroup {
   return control as FormGroup;

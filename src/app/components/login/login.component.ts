@@ -140,4 +140,14 @@ export class LoginComponent {
   }
 }
 
+goToForgotPassword() {
+  if (this.activeModal) {
+    this.activeModal.close('forgot');
+  } else {
+    // When not in a modal, navigate normally
+    this.router.navigate(['/forgotpassword']);
+  }
+}
+
+
 }

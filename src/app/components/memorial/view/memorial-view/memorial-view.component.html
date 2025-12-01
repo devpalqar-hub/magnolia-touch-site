@@ -1,55 +1,227 @@
+<!-- Loading -->
 <div *ngIf="loading" class="loading">
-  Loading memorial...
+  <div class="spinner-border" role="status">
+    <span class="visually-hidden">Loading memorial...</span>
+  </div>
 </div>
 
-<div *ngIf="errorMsg && !loading" class="error">
+<!-- Error -->
+<div *ngIf="errorMsg && !loading" class="error alert alert-danger">
   {{ errorMsg }}
 </div>
 
-<div *ngIf="memorial && !loading" class="memorial-container">
 
-  <!-- Profile Section -->
-  <div class="profile">
-    <img [src]="memorial.profile_image" class="profile-photo">
+<!-- MAIN PREVIEW -->
+<div *ngIf="memorial && !loading" class="preview-root">
 
-    <h1>{{ memorial.firstName }} {{ memorial.lastName }}</h1>
-    <p>{{ memorial.born_date }} - {{ memorial.death_date }}</p>
-    <p><strong>Resting at:</strong> {{ memorial.memorial_place }}</p>
+
+  <!-- BASIC INFORMATION -->
+  <div class="preview-card basic">
+    <div class="card-title">
+      <img src="/basic-information.png" />
+      Basic Information
+    </div>
+
+    <div class="basic-grid">
+
+      <!-- Profile Photo -->
+      <div class="avatar">
+        <img 
+          [src]="memorial.profile_image || '/assets/placeholder-profile.png'" 
+          alt="profile"
+        >
+      </div>
+
+      <!-- Details -->
+      <div class="basic-details">
+
+        <div class="basic-details-left">
+
+          <!-- Full Name -->
+          <div>
+            <div class="label">Full Name</div>
+            <div class="name">{{ memorial.firstName }} {{ memorial.lastName || '' }}</div>
+          </div>
+
+          <!-- DOB & DOD -->
+          <div class="row">
+            <div class="info-item">
+              <div class="label">Date of Birth</div>
+              <div class="value">{{ memorial.born_date | date:'mediumDate' }}</div>
+            </div>
+
+            <div class="info-item">
+              <div class="label">Date of Passing</div>
+              <div class="value">{{ memorial.death_date | date:'mediumDate' }}</div>
+            </div>
+          </div>
+
+          <!-- Place of Rest -->
+          <div>
+            <div class="label">Place of Rest</div>
+            <div class="value">{{ memorial.memorial_place }}</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
   </div>
+
+
 
   <!-- Biography -->
-  <h2>Biography</h2>
-  <div *ngFor="let bio of memorial.biography">
-    <p>{{ bio.discription }}</p>
+  <div 
+    class="preview-card journey" 
+    *ngIf="memorial.biography?.description"
+  >
+    <div class="card-title"><img src="/life-journey.png" /> Life Journey</div>
+
+    <div class="journey-body">
+      <p 
+        *ngFor="let line of memorial.biography.description.split('\n')" 
+        class="journey-line"
+      >
+        {{ line }}
+      </p>
+    </div>
   </div>
 
-  <!-- Family Members -->
-  <h2>Family</h2>
-  <ul>
-    <li *ngFor="let fam of memorial.family">
-      <strong>{{ fam.relationship }}:</strong> {{ fam.name }}
-    </li>
-  </ul>
 
-  <!-- Events -->
-  <h2>Life Events</h2>
-  <ul>
-    <li *ngFor="let ev of memorial.Events">
-      <strong>{{ ev.year }}:</strong> {{ ev.event }}
-    </li>
-  </ul>
 
-  <!-- Gallery -->
-  <h2>Gallery</h2>
-  <div class="gallery">
-    <img *ngFor="let g of memorial.gallery" [src]="g.link" class="gallery-image">
+  <!-- FAMILY -->
+  <div 
+    class="preview-card family" 
+    *ngIf="memorial.family?.length > 0"
+  >
+    <div class="card-title">
+      <img src="/family.png" /> 
+      Family Members ({{ memorial.family.length }})
+    </div>
+
+    <div class="family-grid">
+      <ng-container *ngFor="let fam of memorial.family">
+        <div class="family-item">
+          <img class="love-icon" src="/love.png" />
+          <div>
+            <div class="family-name">{{ fam.name }}</div>
+            <div class="family-rel">{{ fam.relationship }}</div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
   </div>
 
-  <!-- Social Links -->
-  <h2>Social Links</h2>
-  <ul>
-    <li *ngFor="let s of memorial.SocialLinks">
-      <a [href]="s.link" target="_blank">{{ s.socialMediaName || 'Link' }}</a>
-    </li>
-  </ul>
+
+
+  <!-- EVENTS -->
+  <div 
+    class="preview-card events" 
+    *ngIf="memorial.Events?.length > 0"
+  >
+    <div class="card-title"><img src="/life-journey.png" /> Life Event</div>
+
+    <div class="timeline">
+      <div class="timeline-line"></div>
+
+      <ng-container *ngFor="let ev of memorial.Events; let idx = index">
+
+        <div 
+          class="timeline-item"
+          [class.right]="idx % 2 === 1"
+          [class.left]="idx % 2 === 0"
+        >
+
+          <div class="timeline-node"></div>
+
+          <div class="family-item">
+            <img class="love-icon" src="/love.png" />
+            <div>
+              <div class="ev-title">{{ ev.event }}</div>
+              <div class="ev-sub">{{ ev.year }}</div>
+            </div>
+          </div>
+
+        </div>
+
+      </ng-container>
+
+    </div>
+  </div>
+
+
+
+  <!-- GALLERY -->
+  <div 
+    class="preview-card gallery" 
+    *ngIf="memorial.gallery?.length > 0"
+  >
+    <div class="card-title">
+      <img src="/gallery.png" /> 
+      Photo Gallery ({{ memorial.gallery.length }})
+    </div>
+
+    <div class="gallery-row">
+      <ng-container *ngFor="let g of memorial.gallery; let i = index">
+        <div class="gallery-thumb">
+          <img 
+            [src]="g.link" 
+            alt="gallery {{i}}" 
+            onerror="this.src='/assets/default-image.jpg'"
+          >
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+<!-- GUESTBOOK SECTION -->
+<div class="preview-card guestbook" *ngIf="memorial.guestBook">
+
+  <div class="gb-header">
+    <div class="gb-title">
+      <img class="gb-icon" src="/love.png" />
+      Guest Book
+    </div>
+
+    <button class="gb-add-btn" (click)="toggleGuestForm()">
+      {{ showGuestForm ? 'Close' : 'Add Guest Entry' }} →
+    </button>
+  </div>
+
+  <!-- ENTRY LIST -->
+  <div class="gb-list">
+    <div class="gb-entry" *ngFor="let gb of memorial.guestBook">
+      <div class="gb-entry-name">{{ gb.name }}</div>
+      <div class="gb-entry-message">{{ gb.message }}</div>
+    </div>
+  </div>
+
+  <!-- ADD NEW ENTRY FORM (TOGGLES OPEN) -->
+  <div class="gb-form" *ngIf="showGuestForm">
+    <input 
+      type="text" 
+      class="gb-input" 
+      placeholder="Your Name" 
+      [(ngModel)]="guestName"
+    >
+
+    <textarea 
+      class="gb-textarea" 
+      rows="3" 
+      placeholder="Write a message..." 
+      [(ngModel)]="guestMessage"
+    ></textarea>
+
+    <button 
+      class="gb-submit-btn" 
+      (click)="addGuestBookEntry()" 
+      [disabled]="addingGuestbook"
+    >
+      {{ addingGuestbook ? 'Posting...' : 'Submit Entry' }}
+    </button>
+  </div>
+
+</div>
+
+
+
 </div>

@@ -30,13 +30,17 @@ export class MemorialComponent {
     const modalRef = this.modalService.open(LoginComponent, {
       size: 'xl',
       backdrop: 'static', 
-      keyboard: false
+      keyboard: true
     })
     modalRef.componentInstance.isModal = true;
     try {
       const result = await modalRef.result;
       if (result === 'success' || this.authService.isLoggedIn()) {
         this.router.navigate(['memorial-create']);
+      }
+
+      if (result === 'forgot') {
+        this.router.navigate(['/forgotpassword']);
       }
     } catch {
 

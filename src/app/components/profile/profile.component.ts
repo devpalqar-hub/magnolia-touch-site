@@ -334,8 +334,8 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  goToMemorial(profileId: number) {
-    this.router.navigate(['/page', profileId]);
+  goToMemorial(slug: string) {
+    this.router.navigate(['/memorial', slug]);
   }
 
   getDisplayedPages(current: number, last: number): number[] {

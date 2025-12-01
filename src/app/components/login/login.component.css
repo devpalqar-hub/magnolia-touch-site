@@ -204,6 +204,7 @@ input::placeholder {
 .forgot-password a {
     color: #BDA577;
     text-decoration: none;
+    cursor: pointer;
 }
 
 .submit-btn {

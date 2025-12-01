@@ -73,19 +73,19 @@ export class MemorialService {
     return this.http.get(`${this.BaseUrl}/get-draft/${slug}`);
   }
 
-// ===== Biography APIs =====
 
-// addBiography(slug: string, description: string) {
-//   return this.http.post(`${environment.apiUrl}/biography/${slug}`, {
-//     description
-//   });
-// }
 
-// updateBiography(slug: string, description: string) {
-//   return this.http.patch(`${environment.apiUrl}/biography/${slug}`, {
-//     description
-//   });
-// }
+addBiography(slug: string, description: string) {
+  return this.http.post(`${environment.apiUrl}/biography/${slug}`, {
+    description
+  });
+}
+
+updateBiography(slug: string, description: string) {
+  return this.http.patch(`${environment.apiUrl}/biography/${slug}`, {
+    description
+  });
+}
 
 getBiography(slug: string) {
   return this.http.get(`${environment.apiUrl}/biography/${slug}`);
@@ -116,9 +116,8 @@ generateQr(finalMemorialUrl: string, filename: string) {
 }
 
 
-getQr(filename: string): Observable<Blob> {
-  return this.http.get(`${environment.apiUrl}/qr/?filename=${filename}`,
-    { responseType: 'blob'}
+getQrByFilename(filename: string) {
+  return this.http.get(`${environment.apiUrl}/qr/?filename=${filename}`,   
   )
 }
 }

@@ -107,7 +107,7 @@ export class DisplayComponent {
   }
 
   getBiography(): string {
-    return this.memorialData?.biography?.[0]?.discription || '';
+    return this.memorialData?.biography?.discription || '';
   }
 
   openGuestbookModal(content: TemplateRef<any>) {

@@ -1,12 +1,14 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MemorialService } from '../service/memorial.service';
 import { CommonModule } from '@angular/common';
+import { FooterComponent } from "../../../shared/footer/footer.component";
+import { HeaderComponent } from "../../../shared/header/header.component";
 
 @Component({
   selector: 'app-memorial-success',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink, FooterComponent, HeaderComponent],
   templateUrl: './memorial-success.component.html',
   styleUrls: ['./memorial-success.component.css']
 })
@@ -28,52 +30,79 @@ export class MemorialSuccessComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const slugParam = this.route.snapshot.queryParamMap.get('slug');
-    this.slug = this.cleanSlug(slugParam);
+  this.slug = this.cleanSlug(this.route.snapshot.queryParamMap.get('slug'));
 
-    console.log("🎉 Memorial Success - Slug:", this.slug);
+  if (!this.slug) {
+    this.errorMessage = "No memorial reference found";
+    this.loading = false;
+    return;
+  }
 
-    if (!this.slug) {
-      this.errorMessage = "No memorial reference found";
-      this.loading = false;
+  this.setupUrls();
+  this.tryFetchQrWithRetry();
+}
+
+
+ setupUrls() {
+  this.memorialUrl = `https://magnoliatouch.com/memorial/${this.slug}`;
+  console.log("Memorial URL:", this.memorialUrl);
+}
+
+tryFetchQrWithRetry() {
+  this.getQrFromServer();
+
+  const interval = setInterval(() => {
+    if (this.qrUrl) {
+      clearInterval(interval);
       return;
     }
 
-    this.setupUrls();
-  }
-
-
-  setupUrls() {
-    const baseUrl = window.location.origin;
-    this.memorialUrl = `${baseUrl}/page/${this.slug}`;
-    this.qrUrl = `https://api.magnoliatouch.com/qr/${this.slug}.png`;
-    
-    console.log("🔗 Memorial URL:", this.memorialUrl);
-    console.log("🖼️ QR URL:", this.qrUrl);
-  }
-
-  generateQrCode() {
-    if (!this.memorialUrl || !this.slug) {
-      this.loading = false;
+    if (this.retryCount >= this.maxRetries) {
+      clearInterval(interval);
+      console.warn("⚠️ QR not generated after retries.");
       return;
     }
 
-    this.service.generateQr(this.memorialUrl, this.slug).subscribe({
-      next: (res: any) => {
-        console.log("✅ QR generated:", res);
-        const fname = res?.data?.filename || this.slug;
-        const cleanFname = fname.split('?')[0].split('&')[0];
-        this.qrUrl = `https://api.magnoliatouch.com/qr/${cleanFname}.png`;
-        this.loading = false;
-        this.verifyQrImage();
-      },
-      error: (err) => {
-        console.warn("⚠️ QR generation failed, using default:", err);
-        this.loading = false;
+    console.log("⏳ Retrying QR fetch...");
+    this.retryCount++;
+    this.getQrFromServer();
+
+  }, 1500);
+}
+
+
+  getQrFromServer() {
+  this.service.getQrByFilename(this.slug!).subscribe({
+    next: (res: any) => {
+      if (res?.data?.url) {
+        this.qrUrl = res.data.url;
+        console.log("✔️ QR loaded from server:", this.qrUrl);
+      } else {
+        console.warn("⚠️ QR response missing url:", res);
       }
-    });
-  }
+    },
+    error: (err) => {
+      console.error("❌ Failed to fetch QR:", err);
+    }
+  });
+}
 
+
+//   generateQrCode() {
+//   this.service.generateQr(this.memorialUrl!, this.slug!).subscribe({
+//     next: (res: any) => {
+//       if (res?.url) {
+//         this.qrUrl = res.url;
+//         console.log("✔️ QR generated:", this.qrUrl);
+//       }
+//     },
+//     error: (err) => {
+//       console.error("❌ QR generate failed:", err);
+//     }
+//   });
+// }
+
+  
   verifyQrImage() {
     if (!this.qrUrl) return;
     

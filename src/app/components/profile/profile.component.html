@@ -1,6 +1,4 @@
-<app-header></app-header>
 
-<div class="container-fluid">
     <!-- <div class="details">
         <div *ngIf="loading" class="text-center my-5">
             <div class="spinner-border custom-spinner" role="status">
@@ -142,113 +140,7 @@
         </div>
     </div> -->
 
-    <div class="memo">
-        <div class="d-flex justify-content-between mb-3">
-            <h4>Memorial Profiles</h4>
-            <input type="text" class="form-control w-25" placeholder="Search by name..." [(ngModel)]="search"
-                (ngModelChange)="onSearchChange($event)" />
-        </div>
-
-        <div class="row" *ngIf="memorials.length; else noData">
-            <div class="col-md-4 mb-3" *ngFor="let mem of memorials">
-                <div class="card shadow-sm h-100" (click)="goToMemorial(mem.slug)" style="cursor:pointer">
-                    <img [src]="mem.profile_image || 'assets/default.jpg'" class="card-img-top" alt="Profile">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ mem.firstName }} {{ mem.lastName }}</h5>
-                        <p class="card-text">
-                            <strong>Born:</strong> {{ mem.born_date | date:'mediumDate' }} <br>
-                            <strong>Died:</strong> {{ mem.death_date | date:'mediumDate' }} <br>
-                            <strong>Place:</strong> {{ mem.memorial_place }}
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <ng-template #noData>
-            <div class="text-center text-muted">No memorial profiles found.</div>
-        </ng-template>
-
-        <!-- Memorial Pagination -->
-        <nav class="mt-4" *ngIf="lastPage > 1">
-            <ul class="pagination justify-content-center">
-                <li class="page-item" [class.disabled]="page === 1">
-                    <button class="page-link" (click)="pageChange(page - 1)" [disabled]="page === 1">Previous</button>
-                </li>
-
-                <li class="page-item" *ngFor="let p of getDisplayedPages(page, lastPage)" [class.active]="page === p"
-                    [class.disabled]="p < 0">
-                    <button class="page-link" (click)="pageChange(p)" *ngIf="p > 0">{{ p }}</button>
-                    <span class="page-link disabled" *ngIf="p < 0">...</span>
-                </li>
-
-                <li class="page-item" [class.disabled]="page === lastPage">
-                    <button class="page-link" (click)="pageChange(page + 1)"
-                        [disabled]="page === lastPage">Next</button>
-                </li>
-            </ul>
-        </nav>
-    </div>
-
-    <div class="orders mt-5">
-        <div *ngIf="loading" class="text-center my-5">
-            <div class="spinner-border custom-spinner" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-        </div>
-
-        <div *ngIf="!loading && orders.length" class="orders-list">
-            <h4 class="mb-3">Orders</h4>
-            <div class="row">
-                <div class="col-md-4 mb-3" *ngFor="let order of orders">
-                    <div class="card shadow-sm order-card h-100">
-                        <div class="card-body">
-                            <p><strong>Order #:</strong> {{ order.orderNumber }}</p>
-                            <p><strong>Date:</strong> {{ order.createdAt | date:'mediumDate' }}</p>
-                            <p><strong>Status:</strong>
-                                <span [ngClass]="{
-                'text-success': order.status === 'delivered',
-                'text-warning': order.status === 'pending',
-                'text-danger': order.status === 'cancelled'
-              }">
-                                    {{ order.status | titlecase }}
-                                </span>
-                            </p>
-                            <p><strong>Total:</strong> {{ order.totalAmount | currency:'USD' }}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div *ngIf="!loading && !orders.length" class="text-center my-3">
-            No orders found.
-        </div>
-
-        <!-- Orders Pagination -->
-        <nav class="mt-4" *ngIf="lastOrderPage > 1">
-            <ul class="pagination justify-content-center">
-                <li class="page-item" [class.disabled]="orderPage === 1">
-                    <button class="page-link" (click)="orderPageChange(orderPage - 1)"
-                        [disabled]="orderPage === 1">Previous</button>
-                </li>
-
-                <li class="page-item" *ngFor="let p of getDisplayedPages(orderPage, lastOrderPage)"
-                    [class.active]="orderPage === p" [class.disabled]="p < 0">
-                    <button class="page-link" (click)="orderPageChange(p)" *ngIf="p > 0">{{ p }}</button>
-                    <span class="page-link disabled" *ngIf="p < 0">...</span>
-                </li>
-
-                <li class="page-item" [class.disabled]="orderPage === lastOrderPage">
-                    <button class="page-link" (click)="orderPageChange(orderPage + 1)"
-                        [disabled]="orderPage === lastOrderPage">Next</button>
-                </li>
-            </ul>
-        </nav>
-    </div>
-</div>
-
-<ng-template #changePasswordContent let-modal>
+<!-- <ng-template #changePasswordContent let-modal>
     <div class="modal-header">
         <h5 class="modal-title">Change Password</h5>
         <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
@@ -314,4 +206,146 @@
             </div>
         </form>
     </div>
-</ng-template>
+</ng-template> -->
+
+<app-header></app-header>
+
+<div class="profile-container">
+
+  <!-- TOP -->
+  <div class="profile-top">
+    <div>
+      <h1 class="welcome-title">Welcome back, {{ profile?.customer_name || 'User' }}</h1>
+      <p class="welcome-subtitle">Manage your memorial pages and keep their memories alive</p>
+    </div>
+
+    <div class="profile-actions">
+      <div class="tabs">
+        <button class="tab-btn active">My Memorials ({{ total || 0 }})</button>
+        <button class="tab-btn">Profile Settings</button>
+      </div>
+
+      <button class="create-btn" routerLink="/memorial">
+        <span>＋</span> Create New Memorial
+      </button>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-row">
+    <input type="text"
+           class="search-box"
+           placeholder="Search by name..."
+           [(ngModel)]="search"
+           (ngModelChange)="onSearchChange($event)" />
+  </div>
+
+  <!-- CARDS GRID -->
+  <div class="cards-grid" *ngIf="memorials.length; else noData">
+    <div class="memorial-card" *ngFor="let mem of memorials">
+      <div class="mem-image-container" (click)="goToMemorial(mem.slug)">
+        <img [src]="mem.profile_image || 'assets/default.jpg'" class="mem-image" alt="memorial image"/>
+      </div>
+
+      <div class="mem-card-body">
+        <h3 class="mem-name">{{ mem.firstName }} {{ mem.lastName }}</h3>
+
+        <p class="mem-dates">
+          <img src="/calender-icon.png" class="small-icon" alt="calendar" />
+          {{ mem.born_date | date:'MMM d, yy' }} – {{ mem.death_date | date:'MMM d, yy' }}
+        </p>
+
+        <p class="mem-location">
+          <img src="/loc-icon.png" class="small-icon" alt="location" />
+          {{ mem.memorial_place }}
+        </p>
+
+        <div class="mem-stats">
+          <div>
+            {{ mem.gallery?.length || 0 }}
+            <span>photos</span>
+          </div>
+          <div>
+            {{ mem.family?.length || 0 }}
+            <span>family</span>
+          </div>
+          <div>
+            {{ mem.Events?.length || 0 }}
+            <span>events</span>
+          </div>
+        </div>
+
+        <div class="mem-actions">
+          <!-- View re-uses existing goToMemorial -->
+          <button class="view-btn" (click)="goToMemorial(mem.slug)">View</button>
+
+          <!-- Edit / Delete / Download QR: UI only (wire up methods in TS later) -->
+          <button class="edit-btn" title="Edit (implement editMemorial in TS)">Edit</button>
+          <img src="/delete-icon.png" class="delete-icon" title="Delete (implement deleteMemorial in TS)">
+
+        </div>
+
+        <button class="qr-btn" title="Download QR (implement downloadQr in TS)">
+          <img src="/qrcode-icon.png" /> Download QR Code
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noData>
+    <div class="text-center text-muted">No memorial profiles found.</div>
+  </ng-template>
+
+  <!-- MEMORIAL PAGINATION -->
+  <nav class="pagination-wrapper" *ngIf="lastPage > 1">
+    <button class="page-nav" [disabled]="page === 1" (click)="pageChange(page - 1)">Previous</button>
+
+    <ng-container *ngFor="let p of getDisplayedPages(page, lastPage)">
+      <button class="page-number" *ngIf="p > 0" [class.active]="page === p" (click)="pageChange(p)">{{ p }}</button>
+      <span class="page-number disabled" *ngIf="p < 0">...</span>
+    </ng-container>
+
+    <button class="page-nav" [disabled]="page === lastPage" (click)="pageChange(page + 1)">Next</button>
+  </nav>
+
+
+  <!-- ORDERS -->
+  <div class="orders-section mt-5">
+    <h2 class="orders-title">Orders</h2>
+
+    <div *ngIf="loading" class="loader-center">
+      <div class="spinner-border custom-spinner" role="status"></div>
+    </div>
+
+    <div *ngIf="!loading && orders.length" class="orders-grid">
+      <div class="order-card" *ngFor="let order of orders">
+        <p><strong>Order #</strong> {{ order.orderNumber }}</p>
+        <p><strong>Date:</strong> {{ order.createdAt | date:'mediumDate' }}</p>
+        <p>
+          <strong>Status:</strong>
+          <span [ngClass]="{
+            'text-success': order.status === 'delivered',
+            'text-warning': order.status === 'pending',
+            'text-danger': order.status === 'cancelled'
+          }">{{ order.status | titlecase }}</span>
+        </p>
+        <p><strong>Total:</strong> {{ order.totalAmount | currency }}</p>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && !orders.length" class="text-center my-3 text-muted">No orders found.</div>
+
+    <!-- ORDERS PAGINATION -->
+    <nav class="pagination-wrapper" *ngIf="lastOrderPage > 1">
+      <button class="page-nav" [disabled]="orderPage === 1" (click)="orderPageChange(orderPage - 1)">Previous</button>
+
+      <ng-container *ngFor="let p of getDisplayedPages(orderPage, lastOrderPage)">
+        <button class="page-number" *ngIf="p > 0" [class.active]="orderPage === p" (click)="orderPageChange(p)">{{ p }}</button>
+        <span class="page-number disabled" *ngIf="p < 0">...</span>
+      </ng-container>
+
+      <button class="page-nav" [disabled]="orderPage === lastOrderPage" (click)="orderPageChange(orderPage + 1)">Next</button>
+    </nav>
+  </div>
+
+</div>
