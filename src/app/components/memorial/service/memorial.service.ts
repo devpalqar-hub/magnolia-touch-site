@@ -120,4 +120,12 @@ getQrByFilename(filename: string) {
   return this.http.get(`${environment.apiUrl}/qr/?filename=${filename}`,   
   )
 }
+
+updateProfile(slug: string, formData: FormData) {
+  return this.http.patch(
+    `${this.BaseUrl}/update/profile?slug=${slug}`,
+    formData
+  );
+}
+
 }

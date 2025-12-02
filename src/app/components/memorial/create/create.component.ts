@@ -43,6 +43,7 @@ private autoSave$ = new Subject<void>();
 private destroy$ = new Subject<void>();
 private isLoadingDraft = false;
 private isInitialDraftLoaded = false;
+private hasNewProfileImage = false;
 
 minDob = { year: 1900, month: 1, day: 1};
 maxDob = this.getToday();
@@ -194,10 +195,13 @@ ngOnInit() {
       }
     }
 
-    this.currentSlug = slug;
-    
-    if (slug) {
+    // *** FIX: Don't reload if it's the same slug we already have ***
+    if (slug && slug !== this.currentSlug) {
+      this.currentSlug = slug;
       this.loadDraft(slug);
+    } else if (slug) {
+      // Just update currentSlug without reloading
+      this.currentSlug = slug;
     }
   });
 }
@@ -257,83 +261,83 @@ private calculateCurrentStep(draft: any): number {
 
 private isInitialLoad = true;
 
-private loadDraft(slug: string): void {
-  // console.log('Loading draft for slug:', slug);
+private async loadDraft(slug: string): Promise<void> {
   this.isLoadingDraft = true;
   this.isInitialLoad = true;
 
   this.service.getDraft(slug).subscribe({
-    next: (response: any) => {
-      // console.log(' Draft response:', response);
-      
+    next: async (response: any) => {
       if (response?.draft) {
         const draft = response.draft;
-        if(draft.slug) {
+
+        if (draft.slug) {
           this.currentSlug = draft.slug;
         }
 
         // Validate draft ownership
         const currentUserEmail = this.authService?.getUser()?.email ?? null;
         if (draft.owner_id && currentUserEmail && draft.owner_id !== currentUserEmail) {
-          console.error('Draft belongs to different user');
           this.clearStorageAndRedirect();
           return;
         }
 
         if (draft.owner_id) {
-          localStorage.setItem('memorial_user', draft.owner_id);
+          localStorage.setItem("memorial_user", draft.owner_id);
         }
 
+        /* ------------------------------------------
+         FIXED: PROFILE IMAGE - NO MORE FETCH/CONVERSION
+         -------------------------------------------*/
+        // Simply store the URL - don't try to convert to File
         if (draft.profile_image) {
           this.profileImageUrl = draft.profile_image;
           this.profilePreviewUrl = draft.profile_image;
-          // Convert server image URL → File so backend receives the real file again
-          this.urlToFile(draft.profile_image, "profile.jpg")
-            .then(file => {
-              this.profilePhotoFile = file;   // store File so autosave + submit sends real file
-              console.log("📁 Converted server image into File:", file);
-            })
-            .catch((err) => console.error("Image conversion failed:", err));
-
-          console.log('📷 Loaded existing profile image:', draft.profile_image);
+          this.hasNewProfileImage = false; // Existing image from server
+          this.profilePhotoFile = null; // Clear local file
         } else {
-          
           this.profileImageUrl = null;
           this.profilePreviewUrl = null;
+          this.profilePhotoFile = null;
+          this.hasNewProfileImage = false;
         }
 
-
+        // ... rest of your loadDraft code (gallery, form patching, etc.)
         setTimeout(() => {
-          this.isInitialDraftLoaded = true;
-        }, 200)
+          this.isInitialLoad = false;
+        }, 200);
 
         this.loadGalleryFromDraft(draft);
-      
-        this.memorialForm.patchValue({
-          fullName: draft.fullName || draft.firstName || '',
-          dob: this.parseAPIDate(draft.born_date),
-          dop: this.parseAPIDate(draft.death_date),
-          placeOfRest: draft.memorial_place ?? '',
-          journey: draft.biography?.description || (draft.biography && draft.biography[0]?.discription) || '',
-        }, { emitEvent: false });
+
+        this.memorialForm.patchValue(
+          {
+            fullName: draft.fullName || draft.firstName || "",
+            dob: this.parseAPIDate(draft.born_date),
+            dop: this.parseAPIDate(draft.death_date),
+            placeOfRest: draft.memorial_place ?? "",
+            journey:
+              draft.biography?.description ||
+              (draft.biography && draft.biography[0]?.discription) ||
+              "",
+          },
+          { emitEvent: false }
+        );
 
         // family members
         this.familyMembers.clear();
-        if (draft.family && draft.family.length > 0) {
+        if (draft.family?.length) {
           draft.family.forEach((f: any) => this.addFamilyMemberWithData(f));
-        }
-        if (this.familyMembers.length === 0) {
+        } else {
           this.addFamilyMember();
         }
 
-        //life events
+        // life events
         this.lifeEvents.clear();
-        if (draft.events && draft.events.length > 0) {
+        if (draft.events?.length) {
           draft.events.forEach((ev: any) => {
             this.lifeEvents.push(
               this.fb.group({
-                year: ev.year || '',
-                event: ev.event || '',
+                year: ev.year || "",
+                event: ev.event || "",
               })
             );
           });
@@ -341,26 +345,25 @@ private loadDraft(slug: string): void {
           this.addLifeEvent();
         }
 
-        const calculatedStep = this.calculateCurrentStep(draft);
-        this.step = calculatedStep;
-        this.stepNumber = calculatedStep;
-        console.log('✅ Restored to step:', calculatedStep);
-      } 
+        this.step = this.calculateCurrentStep(draft);
+        this.stepNumber = this.step;
+      }
 
       setTimeout(() => {
         this.isLoadingDraft = false;
-      }, 100);
-
+      }, 150);
     },
+
     error: (error) => {
       this.isLoadingDraft = false;
-
       if (error?.status === 403 || error?.status === 404) {
         this.clearStorageAndRedirect();
       }
     }
   });
 }
+
+
 
 private clearStorageAndRedirect(): void {
   localStorage.removeItem('last_memorial_slug');
@@ -491,16 +494,17 @@ onPhotoSelected(event: any) {
   }
 
   this.profilePhotoFile = file;
+  this.hasNewProfileImage = true; // Mark as NEW image
 
   const reader = new FileReader();
   reader.onload = (e: any) => {
-  this.profilePreviewUrl = e.target.result;
+    this.profilePreviewUrl = e.target.result;
 
-  // Delay autosave slightly to ensure file is ready
-  setTimeout(() => {
-    this.autoSave$.next();
-  }, 300);
-};
+    // Trigger autosave
+    setTimeout(() => {
+      this.autoSave$.next();
+    }, 300);
+  };
 
   reader.onerror = () => {
     this.alertService.showAlert({
@@ -509,6 +513,7 @@ onPhotoSelected(event: any) {
       autoDismiss: true
     });
     this.profilePhotoFile = null;
+    this.hasNewProfileImage = false;
   };
   reader.readAsDataURL(file);
 }
@@ -681,22 +686,16 @@ private saveDraft() {
     const v = this.memorialForm.value;
 
     const hasBasicInfo = v.fullName && v.dob && v.dop && v.placeOfRest;
-    const hasMediaChanges = this.profilePhotoFile || 
+    const hasMediaChanges = this.hasNewProfileImage || 
                            this.galleryLocalFiles.length > 0 ||
                            this.galleryServerUrls.length > 0;
     const hasContent = v.journey || 
                       (v.familyMembers && v.familyMembers.length > 0) ||
                       (v.lifeEvents && v.lifeEvents.length > 0);
 
-    
     if (!hasBasicInfo && !hasMediaChanges && !hasContent) {
-      console.log(' Skipping autosave - no content');
+      console.log('⏭️ Skipping autosave - no content');
       return;
-    }
-
-    
-    if (!hasBasicInfo && hasMediaChanges) {
-      console.warn(' Saving media without complete basic info');
     }
 
     const fd = new FormData();
@@ -714,12 +713,12 @@ private saveDraft() {
       fd.append("memorial_place", v.placeOfRest.trim());
     }
 
-    // Biography - Send as description only, not wrapped in array
+    // Biography
     if (v.journey?.trim()) {
       fd.append("biography", JSON.stringify([
-      { discription: v.journey.trim() }
-    ]));
-  }
+        { discription: v.journey.trim() }
+      ]));
+    }
 
     const sanitizedFamily = this.sanitizeFamilyForPayload(v.familyMembers || []);
     fd.append("family", JSON.stringify(sanitizedFamily));
@@ -727,10 +726,15 @@ private saveDraft() {
     const events = (v.lifeEvents || []).map((e: any) => ({ year: e.year, event: e.event }));
     fd.append("events", JSON.stringify(events));
 
-    // *** FIXED: Profile Image Handling ***
-    if (this.profilePhotoFile) {
+    // *** CRITICAL FIX: Only send profile_image if user uploaded a NEW one ***
+    if (this.hasNewProfileImage && this.profilePhotoFile instanceof File) {
       fd.append("profile_image", this.profilePhotoFile, this.profilePhotoFile.name);
-    } 
+      console.log("📤 Sending NEW profile image");
+    } else if (this.profileImageUrl) {
+      console.log("✅ Using existing server image:", this.profileImageUrl);
+      // Send the existing image URL so backend knows to keep it
+      fd.append("profile_image_url", this.profileImageUrl);
+    }
 
     // Gallery handling
     fd.append("existing_gallery", JSON.stringify(this.galleryServerUrls));
@@ -741,8 +745,11 @@ private saveDraft() {
     if (this.currentSlug) fd.append("slug", this.currentSlug);
 
     console.log("🚀 Sending autosave request", {
-      hasProfilePhoto: !!this.profilePhotoFile,
+      hasNewProfileImage: this.hasNewProfileImage,
       hasExistingProfileImage: !!this.profileImageUrl,
+      profilePhotoFile: !!this.profilePhotoFile,
+      profileImageUrl: this.profileImageUrl,
+      profilePreviewUrl: this.profilePreviewUrl,
       newGalleryFiles: this.galleryLocalFiles.length,
       existingGalleryUrls: this.galleryServerUrls.length
     });
@@ -756,10 +763,18 @@ private saveDraft() {
   }
 }
 
+// ===== MODIFIED: handleDraftSuccess - Reset flag after save =====
 private handleDraftSuccess(response: any) {
   console.log('✅ Draft save response received', {
     isInitialLoad: this.isInitialLoad,
-    hasProfileInResponse: !!response?.draft?.profile_image
+    hasProfileInResponse: !!response?.draft?.profile_image,
+    responseProfileImage: response?.draft?.profile_image
+  });
+
+  console.log('📊 State before handleDraftSuccess:', {
+    profileImageUrl: this.profileImageUrl,
+    profilePreviewUrl: this.profilePreviewUrl,
+    hasNewProfileImage: this.hasNewProfileImage
   });
 
   if (!response?.draft) {
@@ -783,17 +798,32 @@ private handleDraftSuccess(response: any) {
     }
   }
 
-  if (draft.profile_image && draft.profile_image !== this.profileImageUrl) {
-    console.log("📸 Server has new profile image:", draft.profile_image);
-
+  // Update profile image URL from server response
+  if (draft.profile_image) {
+    console.log("📸 Server confirmed profile image:", draft.profile_image);
     this.profileImageUrl = draft.profile_image;
-
-    // Only override preview if not waiting on local upload
-    if (!this.profilePhotoFile) {
-      this.profilePreviewUrl = draft.profile_image;
+    this.profilePreviewUrl = draft.profile_image;
+    
+    // After successful upload, mark as no longer "new"
+    if (this.hasNewProfileImage) {
+      this.hasNewProfileImage = false;
+      this.profilePhotoFile = null; // Clear file after successful upload
     }
+  } else if (this.hasNewProfileImage) {
+    // If we sent a new image but didn't get it back, still mark it as uploaded
+    this.hasNewProfileImage = false;
+    this.profilePhotoFile = null;
   }
+  // IMPORTANT: If no profile_image in response, DON'T clear the existing profileImageUrl
+  // It means the backend kept it unchanged
 
+  console.log('📊 State after profile image handling:', {
+    profileImageUrl: this.profileImageUrl,
+    profilePreviewUrl: this.profilePreviewUrl,
+    hasNewProfileImage: this.hasNewProfileImage
+  });
+
+  // Gallery sync (unchanged)
   if (draft.gallery && !this.isInitialLoad) {
     const hadLocalFiles = this.galleryLocalFiles.length > 0;
     
@@ -818,15 +848,17 @@ private handleDraftSuccess(response: any) {
                 hadLocalFiles ? '(uploaded new files)' : '');
   }
 
+  console.log('📊 FINAL State after handleDraftSuccess:', {
+    profileImageUrl: this.profileImageUrl,
+    profilePreviewUrl: this.profilePreviewUrl,
+    hasNewProfileImage: this.hasNewProfileImage,
+    isInitialLoad: this.isInitialLoad
+  });
+
   this.isInitialLoad = false;
 }
 
-private async urlToFile(url: string, filename: string): Promise<File> {
-  const res = await fetch(url);
-  const blob = await res.blob();
-  return new File([blob], filename, { type: blob.type || "image/jpeg" });
-}
-
+// ===== MODIFIED: submitForm - Same logic =====
 async submitForm() {
   if (!this.memorialForm.valid) {
     this.markAllTouched();
@@ -866,9 +898,8 @@ async submitForm() {
     formData.append("memorial_place", v.placeOfRest.trim());
   }
 
-  // Biography as plain description
-    if (v.journey?.trim()) {
-      formData.append("biography", JSON.stringify([
+  if (v.journey?.trim()) {
+    formData.append("biography", JSON.stringify([
       { discription: v.journey.trim() }
     ]));
   }
@@ -887,9 +918,12 @@ async submitForm() {
     formData.append("slug", this.currentSlug);
   }
 
-  // Profile image handling
-  if (this.profilePhotoFile) {
+  // Profile image - only send if NEW
+  if (this.hasNewProfileImage && this.profilePhotoFile instanceof File) {
     formData.append("profile_image", this.profilePhotoFile, this.profilePhotoFile.name);
+  } else if (this.profileImageUrl) {
+    // Send the existing image URL so backend knows to keep it
+    formData.append("profile_image_url", this.profileImageUrl);
   }
 
   // Gallery handling
@@ -915,6 +949,14 @@ async submitForm() {
       galleryPhotos: this.galleryLocalFiles,
       galleryPreviews: this.galleryPreviewUrls
     };
+
+    console.log("🚀 Submitting form with payload:", {
+      hasProfilePhotoFile: !!this.profilePhotoFile,
+      profilePreviewUrl: this.profilePreviewUrl,
+      profileImageUrl: this.profileImageUrl,
+      finalProfilePhotoUrl: payload.profilePhotoUrl,
+      hasNewProfileImage: this.hasNewProfileImage
+    });
 
     this.router.navigate(["/memorial-summary"], { state: payload });
   }

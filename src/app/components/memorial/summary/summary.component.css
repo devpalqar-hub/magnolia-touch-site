@@ -15,26 +15,23 @@
     color: #fff;
 }
 
+/* Memorial Card */
 .memorial-card {
-    border-radius: 12px;
+    border-radius: 16px;
+    border: 1px solid #E9DCC5;
+    background: #F5F1ED4D;
     font-size: 14px;
-    background: #fff;
-    border: 1px solid #eee;
 }
 
 .memorial-photo {
     width: 120px;
     height: 120px;
     object-fit: cover;
-    border: 3px solid #BDA577;
+    border: 4px solid #fff;
+    box-shadow: 0px 0px 8px rgba(0,0,0,0.08);
 }
 
-.service-card {
-    border-radius: 12px;
-    border: 1px solid #eee;
-    background: #fff;
-}
-
+/* Buttons */
 .btn-outline-dark.active {
     background-color: #BDA577;
     border-color: #BDA577;
@@ -52,83 +49,67 @@ ul li {
 }
 
 button .spinner-border {
-  width: 1rem;
-  height: 1rem;
+    width: 1rem;
+    height: 1rem;
 }
 
-.memorial-card {
-  border-radius: 16px;
-  border: 1px solid #E9DCC5;
-  background: #F5F1ED4D;
-}
+/* ============================= */
+/* ORDER SUMMARY – PAYMENT CARD  */
+/* ============================= */
 
-.memorial-photo {
-  border: 4px solid #fff;
-  box-shadow: 0px 0px 8px rgba(0,0,0,0.08);
-}
-
-
-/* Payment Card */
-
-/* ORDER SUMMARY CARD */
 .order-summary-card {
-  background: #ffffff;
-  border-radius: 24px;
-  padding: 28px;
-  border: 1px solid #E9DCC5;
-  width: 100%;
-  max-width: 472px;
-  margin: 0 auto;
-  margin-top: 42px;
-  font-family: 'Poppins', sans-serif;
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 28px;
+    border: 1px solid #E9DCC5;
+    width: 100%;
+    max-width: 472px;
+    margin: 0 auto;
+    margin-top: 42px;
+    font-family: 'Poppins', sans-serif;
 }
 
-/* Title */
 .os-title {
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 24px;
-  color: #3D3D3D;
-  margin-bottom: 20px;
+    font-size: 24px;
+    font-weight: 600;
+    color: #3D3D3D;
+    margin-bottom: 20px;
 }
 
-/* Row spacing */
 .os-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .os-label {
-  font-size: 16px;
-  font-weight: 600;
-  color: #3D3D3D;
+    font-size: 16px;
+    font-weight: 600;
+    color: #3D3D3D;
 }
 
 .os-price {
-  font-size: 20px;
-  font-weight: 600;
-  color: #3D3D3D;
+    font-size: 20px;
+    font-weight: 600;
+    color: #3D3D3D;
 }
 
 .os-subtext {
-  color: #8A8A8A;
-  font-size: 14px;
-  margin-top: -15px;
+    color: #8A8A8A;
+    font-size: 14px;
+    margin-top: -15px;
 }
 
-/* Divider */
 .os-divider {
-  border-top: 1px solid #C9A86A;
-  margin: 20px 0;
+    border-top: 1px solid #C9A86A;
+    margin: 20px 0;
 }
 
-/* Features */
 .os-feature {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 13px;
 }
 
 .tick-icon {
@@ -136,61 +117,141 @@ button .spinner-border {
 }
 
 .os-icon {
-  font-size: 20px;
-  color: #d6a756; /* Gold color */
+    font-size: 20px;
+    color: #d6a756;
 }
 
 .os-head {
     font-size: 16px;
     font-weight: 600;
-    line-height: 24px;
     color: #3D3D3D;
 }
 
 .os-desc {
-  color: #8A8A8A;
-  font-size: 14px;
-  margin-top: -20px;
+    color: #8A8A8A;
+    font-size: 14px;
+    margin-top: -20px;
 }
 
-/* Total */
 .os-label-total {
-  font-size: 20px;
-  font-weight: 600;
-  color: #3D3D3D;
+    font-size: 20px;
+    font-weight: 600;
+    color: #3D3D3D;
 }
 
 .os-price-total {
-  font-size: 30px;
-  font-weight: 600;
-  color: #C9A86A;
+    font-size: 30px;
+    font-weight: 600;
+    color: #C9A86A;
 }
 
-/* Button */
 .os-btn {
-  background: #C9A86A;
-  border: none;
-  color: white;
-  width: 424px;
-  padding: 12px 0;
-  border-radius: 16777200px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  margin-top: 18px;
-  transition: 0.2s ease-in-out;
+    background: #C9A86A;
+    border: none;
+    color: white;
+    width: 100%;
+    max-width: 424px;
+    padding: 12px 0;
+    border-radius: 16777200px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 18px;
+    transition: 0.2s ease-in-out;
 }
 
 .os-btn:hover {
-  background: #c49747;
+    background: #c49747;
 }
 
-/* Responsive */
+/* ============================= */
+/* RESPONSIVE BREAKPOINTS       */
+/* ============================= */
+
+/* Tablets */
+@media (max-width: 992px) {
+    .order-summary-card {
+        max-width: 90%;
+        padding: 24px;
+    }
+
+    .memorial-photo {
+        width: 100px;
+        height: 100px;
+    }
+
+    .os-price-total {
+        font-size: 26px;
+    }
+}
+
+/* Small Tablets / Large Phones */
+@media (max-width: 768px) {
+    .order-summary-card {
+        padding: 20px;
+        margin-top: 28px;
+    }
+
+    .memorial-card {
+        font-size: 13px;
+    }
+
+    .os-row {
+        flex-direction: row;
+    }
+
+    .os-label, .os-price {
+        font-size: 15px;
+    }
+
+    .os-btn {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+/* Mobile */
 @media (max-width: 576px) {
-  .order-summary-card {
-    padding: 22px;
-  }
-  .os-title {
-    font-size: 20px;
-  }
+    .order-summary-card {
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    .os-title {
+        font-size: 20px;
+    }
+
+    .os-price-total {
+        font-size: 24px;
+    }
+
+    .os-label-total {
+        font-size: 18px;
+    }
+
+    .memorial-photo {
+        width: 90px;
+        height: 90px;
+    }
+
+    .os-feature {
+        gap: 10px;
+    }
+}
+
+/* Extra Small Devices */
+@media (max-width: 400px) {
+    .os-title {
+        font-size: 18px;
+    }
+
+    .os-btn {
+        font-size: 13px;
+        padding: 10px 0;
+    }
+
+    .memorial-photo {
+        width: 80px;
+        height: 80px;
+    }
 }

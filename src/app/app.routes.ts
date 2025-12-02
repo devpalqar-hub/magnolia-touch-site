@@ -51,6 +51,12 @@ export const routes: Routes = [
         import('./components/memorial/view/memorial-view/memorial-view.component')
           .then(m => m.MemorialViewComponent)
      },
+     {
+      path: 'memorial-edit/:slug',
+      loadComponent: () =>
+        import('./components/memorial/edit/edit.component')
+          .then(c => c.EditMemorialComponent),
+    },
     { path: 'forgotpassword', component: ForgotpasswordComponent },
     { path: 'resetpassword', component: ResetpasswordComponent },
     { path: 'contact', component: ContactComponent },

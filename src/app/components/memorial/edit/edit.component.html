@@ -1,0 +1,192 @@
+<app-header></app-header>
+
+<div class="container-fluid memorial-form">
+
+  <h2 class="edit-title">Edit Memorial</h2>
+  <p class="edit-subtitle">Update the details and save all changes</p>
+
+  <form [formGroup]="memorialForm">
+
+    <!-- ===================== BASIC INFO ===================== -->
+    <div class="card-content">
+
+      <div class="icon"><img src="/create-icon.png" /></div>
+      <h2 class="head">Basic Information</h2>
+
+      <!-- Profile Photo -->
+      <p class="profile-photo">Profile Photo</p>
+
+      <div class="profile-circle" (click)="triggerProfileInput()">
+        <ng-container *ngIf="profilePreviewUrl; else uploadIcon">
+          <img [src]="profilePreviewUrl" alt="profile">
+        </ng-container>
+        <ng-template #uploadIcon>
+          <img class="upload-icon" src="/File-Upload.png" />
+        </ng-template>
+      </div>
+
+      <input
+        #profileFile
+        type="file"
+        hidden
+        accept="image/*"
+        (change)="onPhotoSelected($event)"
+      />
+
+      <label>Full Name *</label>
+      <input type="text" class="form-control" formControlName="fullName" />
+
+      <label>Date of Birth *</label>
+      <input class="form-control"
+        ngbDatepicker
+        #dob="ngbDatepicker"
+        readonly
+        (click)="dob.toggle()"
+        formControlName="dob">
+
+      <label>Date of Passing *</label>
+      <input class="form-control"
+        ngbDatepicker
+        #dop="ngbDatepicker"
+        readonly
+        (click)="dop.toggle()"
+        formControlName="dop">
+
+      <label>Place of Rest *</label>
+      <input type="text" class="form-control" formControlName="placeOfRest" />
+
+    </div>
+
+
+    <!-- ===================== JOURNEY ===================== -->
+    <div class="card-content">
+
+      <div class="icon"><img src="/journey-icon.png" /></div>
+
+      <h2 class="head">Life Journey</h2>
+
+      <label>Life Story *</label>
+      <textarea class="form-control" rows="8" formControlName="journey"></textarea>
+
+    </div>
+
+
+    <!-- ===================== FAMILY MEMBERS ===================== -->
+    <div class="card-content">
+
+      <div class="icon"><img src="/family-icon.png" /></div>
+
+      <h2 class="head">Family Members</h2>
+
+      <div
+        class="family-card"
+        *ngFor="let member of familyMembers.controls; let i = index"
+        [formGroup]="asFormGroup(member)"
+      >
+        <div class="family-card-header">
+          <p>Family Member {{ i + 1 }}</p>
+          <img src="/close-icon.png" class="delete-icon" (click)="removeFamilyMember(i)" />
+        </div>
+
+        <div class="family-grid">
+
+          <div class="field">
+            <label>Name</label>
+            <input class="form-control" formControlName="name" />
+          </div>
+
+          <div class="field">
+            <label>Relationship</label>
+            <input class="form-control" formControlName="relation" />
+          </div>
+
+        </div>
+      </div>
+
+      <button class="add-member-btn" type="button" (click)="addFamilyMember()">
+        + Add Another Family Member
+      </button>
+
+    </div>
+
+
+    <!-- ===================== PHOTO GALLERY ===================== -->
+    <div class="card-content">
+
+      <div class="icon"><img src="/cherished-icon.png" /></div>
+
+      <h2 class="head">Photo Gallery</h2>
+
+      <div class="upload-box" (click)="galleryInput.click()">
+        <img src="/File-Upload.png" class="upload-img" />
+        <p class="upload-title">Click to upload photos</p>
+        <input
+          type="file"
+          multiple
+          accept="image/*"
+          #galleryInput
+          hidden
+          (change)="onGalleryFilesSelected($event)"
+        />
+      </div>
+
+      <div class="gallery-grid" *ngIf="galleryPreviewUrls.length">
+        <div class="gallery-item" *ngFor="let img of galleryPreviewUrls; let i = index">
+          <img [src]="img" class="gallery-thumb" />
+          <button class="remove-btn" (click)="removeGalleryImage(i)">✕</button>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ===================== LIFE EVENTS ===================== -->
+    <div class="card-content">
+
+      <div class="icon"><img src="/journey-icon.png" /></div>
+
+      <h2 class="head">Life Events</h2>
+
+      <div
+        class="event-card"
+        *ngFor="let ev of lifeEvents.controls; let i = index"
+        [formGroup]="asFormGroup(ev)"
+      >
+        <div class="family-card-header">
+          <p>Event {{ i + 1 }}</p>
+          <img src="/close-icon.png" class="delete-icon" (click)="removeLifeEvent(i)" />
+        </div>
+
+        <div class="family-grid">
+
+          <div class="field">
+            <label>Year *</label>
+            <input class="form-control" formControlName="year" />
+          </div>
+
+          <div class="field">
+            <label>Event *</label>
+            <input class="form-control" formControlName="event" />
+          </div>
+
+        </div>
+      </div>
+
+      <button class="add-member-btn" type="button" (click)="addLifeEvent()">
+        + Add Another Event
+      </button>
+
+    </div>
+
+    <!-- ===================== SAVE BUTTON ===================== -->
+    <div class="save-container">
+      <button class="save-btn" (click)="saveEdits()">
+        Save Changes
+      </button>
+    </div>
+
+  </form>
+
+</div>
+
+<app-footer></app-footer>

@@ -1,212 +1,10 @@
 
-    <!-- <div class="details">
-        <div *ngIf="loading" class="text-center my-5">
-            <div class="spinner-border custom-spinner" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-        </div> -->
+    
 
-        <!-- Profile Section -->
-        <!-- <div *ngIf="!loading && profile" class="profile">
-            <div class="left">
-                <div class="first">
-                    <i class="bi bi-person"></i>
-                </div>
-                <div class="second">
-                    <h5>{{profile?.customer_name || ''}}</h5>
-                    <p>{{profile?.email || ''}}</p>
-                </div>
-            </div>
-            <div class="right">
-                <button class="edit-btn" (click)="toggleEdit()">
-                    {{ editMode ? 'Cancel' : 'Edit' }}
-                </button>
-                <button class="edit-btn btn-secondary ms-2" (click)="openChangePasswordModal(changePasswordContent)">
-                    Change Password
-                </button>
-            </div>
-        </div> -->
 
-        <!-- <div *ngIf="editMode" class="card">
-            <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
-                <div class="row">
-                    <label class="label">Full Name</label>
-                    <input formControlName="name" class="form-control" />
-                </div>
 
-                <div class="row">
-                    <label class="label">Email</label>
-                    <input formControlName="email" class="form-control" />
-                </div>
 
-                <div class="row">
-                    <label class="label">Phone</label>
-                    <input formControlName="Phone" class="form-control" />
-                </div>
-
-                <div class="text-end mt-3">
-                    <button type="submit" class="edit-btn">Save</button>
-                </div>
-            </form>
-        </div> -->
-
-        <!-- Card Section -->
-        <!-- <div *ngIf="!loading && profile && !editMode" class="card">
-            <div class="row">
-                <p class="label">Full Name</p>
-                <p *ngIf="profile.customer_name" class="value">: {{profile?.customer_name || ''}}</p>
-            </div>
-
-            <div class="row">
-                <p class="label">Email</p>
-                <p *ngIf="profile.email" class="value">: {{profile?.email || ''}}</p>
-            </div>
-
-            <div class="row">
-                <p class="label">Phone number</p>
-                <p *ngIf="profile.Phone" class="value">: {{profile?.Phone || ''}}</p>
-            </div>
-        </div>
-    </div> -->
-
-    <!-- <div class="addresses mt-5">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4>Addresses</h4>
-            <button class="edit-btn" (click)="openAddressModal(addressModal)">+ Add Address</button>
-        </div> -->
-
-        <!-- <div *ngIf="addresses?.length; else noAddress">
-            <div class="card shadow-sm p-3 mb-2" *ngFor="let addr of addresses">
-                <div class="d-flex justify-content-between align-items-center">
-                    <p class="mb-0">
-                        {{ addr.Name }}, {{ addr.street }}, {{ addr.town_or_city }},
-                        {{ addr.country }} - {{ addr.postcode }},
-                        {{ addr.phone }}, {{ addr.email }}
-                    </p>
-                    <div>
-                        <button class="btn btn-sm btn-outline-primary me-2  mb-2"
-                            (click)="openAddressModal(addressModal, addr)">Edit</button>
-                        <button class="btn btn-sm btn-outline-danger mb-2"
-                            (click)="deleteAddress(addr.deli_address_id)">Delete</button>
-                    </div>
-                </div>
-            </div>
-        </div> -->
-
-        <!-- <ng-template #noAddress>
-            <div class="text-muted">No addresses added yet.</div>
-        </ng-template>
-    </div> -->
-
-    <!-- <div class="subs">
-        <div *ngIf="loading" class="text-center my-5">
-            <div class="spinner-border custom-spinner" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-        </div>
-
-        <div *ngIf="!loading && activeSubs?.length" class="active-subs">
-            <h4>Active Subscriptions</h4>
-            <div *ngFor="let sub of activeSubs" class="sub-card">
-                <p class="label full-width">Booking ID</p>
-                <p class="value full-width">{{ sub.booking_ids }}</p>
-
-                <p class="label">Name on Memorial</p>
-                <p class="value">{{ sub.name_on_memorial }}</p>
-
-                <p class="label">Plot Number</p>
-                <p class="value">{{ sub.plot_no }}</p>
-
-                <p class="label">Booking Date</p>
-                <p class="value">{{ sub.booking_date | date:'mediumDate' }}</p>
-
-                <p class="label">First Cleaning</p>
-                <p class="value">{{ sub.first_cleaning_date | date:'mediumDate' }}</p>
-
-                <p class="label">Second Cleaning</p>
-                <p class="value">{{ sub.second_cleaning_date ? (sub.second_cleaning_date | date:'mediumDate') : 'N/A' }}
-                </p>
-
-                <p class="label">Status</p>
-                <p class="value">{{ sub.status }}</p>
-
-                <p class="label">Amount</p>
-                <p class="value">{{ sub.amount }}</p>
-            </div>
-        </div>
-
-        <div *ngIf="!loading && !activeSubs?.length" class="text-center my-3">
-            No active subscriptions found.
-        </div>
-    </div> -->
-
-<!-- <ng-template #changePasswordContent let-modal>
-    <div class="modal-header">
-        <h5 class="modal-title">Change Password</h5>
-        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
-    </div>
-    <div class="modal-body">
-        <form [formGroup]="passwordForm" (ngSubmit)="changePassword(modal)">
-            <div class="mb-3">
-                <label for="oldPassword" class="form-label">Old Password</label>
-                <input type="password" id="oldPassword" formControlName="oldPassword" class="form-control">
-            </div>
-            <div class="mb-3">
-                <label for="newPassword" class="form-label">New Password</label>
-                <input type="password" id="newPassword" formControlName="newPassword" class="form-control">
-            </div>
-            <div class="mb-3">
-                <label for="confirmPassword" class="form-label">Confirm Password</label>
-                <input type="password" id="confirmPassword" formControlName="confirmPassword" class="form-control">
-            </div>
-            <div class="text-end">
-                <button type="submit" class="edit-btn" [disabled]="passwordForm.invalid">Save</button>
-            </div>
-        </form>
-    </div>
-</ng-template>
-
-<ng-template #addressModal let-modal>
-    <div class="modal-header">
-        <h5 class="modal-title">{{ editAddress ? 'Edit Address' : 'Add Address' }}</h5>
-        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
-    </div>
-    <div class="modal-body">
-        <form [formGroup]="addressForm" (ngSubmit)="saveAddress(modal)">
-            <div class="mb-3">
-                <label class="form-label">Full Name</label>
-                <input type="text" formControlName="Name" class="form-control">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Street</label>
-                <input type="text" formControlName="street" class="form-control">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Town/City</label>
-                <input type="text" formControlName="town_or_city" class="form-control">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Country</label>
-                <input type="text" formControlName="country" class="form-control">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Postcode</label>
-                <input type="text" formControlName="postcode" class="form-control">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Phone</label>
-                <input type="text" formControlName="phone" class="form-control">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Email</label>
-                <input type="email" formControlName="email" class="form-control">
-            </div>
-            <div class="text-end">
-                <button type="submit" class="edit-btn" [disabled]="addressForm.invalid">Save</button>
-            </div>
-        </form>
-    </div>
-</ng-template> -->
+<!-- OG CODE//////// -->
 
 <app-header></app-header>
 
@@ -221,15 +19,25 @@
 
     <div class="profile-actions">
       <div class="tabs">
-        <button class="tab-btn active">My Memorials ({{ total || 0 }})</button>
-        <button class="tab-btn">Profile Settings</button>
-      </div>
+        <button class="tab-btn" 
+                [class.active]="!showProfileSettings"
+                (click)="showProfileSettings = false">
+            My Memorials ({{ total || 0 }})
+        </button>
 
-      <button class="create-btn" routerLink="/memorial">
+        <button class="tab-btn" 
+                [class.active]="showProfileSettings"
+                (click)="showProfileSettings = true">
+            Profile Settings
+        </button>
+      </div>
+   </div>
+
+<!-- ////MEMORIAL SETTINGS//// -->
+<div *ngIf="!showProfileSettings">
+    <button class="create-btn" routerLink="/memorial">
         <span>＋</span> Create New Memorial
       </button>
-    </div>
-  </div>
 
   <!-- SEARCH -->
   <div class="search-row">
@@ -280,7 +88,7 @@
           <button class="view-btn" (click)="goToMemorial(mem.slug)">View</button>
 
           <!-- Edit / Delete / Download QR: UI only (wire up methods in TS later) -->
-          <button class="edit-btn" title="Edit (implement editMemorial in TS)">Edit</button>
+          <button (click)="editMemorial(mem.slug)" class="edit-btn" title="Edit (implement editMemorial in TS)">Edit</button>
           <img src="/delete-icon.png" class="delete-icon" title="Delete (implement deleteMemorial in TS)">
 
         </div>
@@ -347,5 +155,218 @@
       <button class="page-nav" [disabled]="orderPage === lastOrderPage" (click)="orderPageChange(orderPage + 1)">Next</button>
     </nav>
   </div>
+</div>
+</div>
 
+<div *ngIf="showProfileSettings">
+      <div class="details">
+        <div *ngIf="loading" class="text-center my-5">
+            <div class="spinner-border custom-spinner" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div> 
+
+         Profile Section
+         <div *ngIf="!loading && profile" class="profile">
+            <div class="left">
+                <div class="first">
+                    <i class="bi bi-person"></i>
+                </div>
+                <div class="second">
+                    <h5>{{profile?.customer_name || ''}}</h5>
+                    <p>{{profile?.email || ''}}</p>
+                </div>
+            </div>
+            <div class="right">
+                <button class="edit-btn" (click)="toggleEdit()">
+                    {{ editMode ? 'Cancel' : 'Edit' }}
+                </button>
+                <button class="edit-btn btn-secondary ms-2" (click)="openChangePasswordModal(changePasswordContent)">
+                    Change Password
+                </button>
+            </div>
+        </div> 
+
+         <div *ngIf="editMode" class="card">
+            <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+                <div class="row">
+                    <label class="label">Full Name</label>
+                    <input formControlName="name" class="form-control" />
+                </div>
+
+                <div class="row">
+                    <label class="label">Email</label>
+                    <input formControlName="email" class="form-control" />
+                </div>
+
+                <div class="row">
+                    <label class="label">Phone</label>
+                    <input formControlName="Phone" class="form-control" />
+                </div>
+
+                <div class="text-end mt-3">
+                    <button type="submit" class="edit-btn">Save</button>
+                </div>
+            </form>
+        </div> 
+
+         Card Section 
+         <div *ngIf="!loading && profile && !editMode" class="card">
+            <div class="row">
+                <p class="label">Full Name</p>
+                <p *ngIf="profile.customer_name" class="value">: {{profile?.customer_name || ''}}</p>
+            </div>
+
+            <div class="row">
+                <p class="label">Email</p>
+                <p *ngIf="profile.email" class="value">: {{profile?.email || ''}}</p>
+            </div>
+
+            <div class="row">
+                <p class="label">Phone number</p>
+                <p *ngIf="profile.Phone" class="value">: {{profile?.Phone || ''}}</p>
+            </div>
+        </div>
+    </div> 
+
+     <div class="addresses mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4>Addresses</h4>
+            <button class="edit-btn" (click)="openAddressModal(addressModal)">+ Add Address</button>
+        </div> 
+
+        <div *ngIf="addresses.length; else noAddress">
+            <div class="card shadow-sm p-3 mb-2" *ngFor="let addr of addresses">
+                <div class="d-flex justify-content-between align-items-center">
+                    <p class="mb-0">
+                        {{ addr.Name }}, {{ addr.street }}, {{ addr.town_or_city }},
+                        {{ addr.country }} - {{ addr.postcode }},
+                        {{ addr.phone }}, {{ addr.email }}
+                    </p>
+                    <div>
+                        <button class="btn btn-sm btn-outline-primary me-2  mb-2"
+                            (click)="openAddressModal(addressModal, addr)">Edit</button>
+                        <button class="btn btn-sm btn-outline-danger mb-2"
+                            (click)="deleteAddress(addr.deli_address_id)">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <ng-template #noAddress>
+            <div class="text-muted">No addresses added yet.</div>
+        </ng-template>
+    </div>
+
+    <div class="subs">
+        <div *ngIf="loading" class="text-center my-5">
+            <div class="spinner-border custom-spinner" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+
+        <div *ngIf="!loading && activeSubs.length" class="active-subs">
+            <h4>Active Subscriptions</h4>
+            <div *ngFor="let sub of activeSubs" class="sub-card">
+                <p class="label full-width">Booking ID</p>
+                <p class="value full-width">{{ sub.booking_ids }}</p>
+
+                <p class="label">Name on Memorial</p>
+                <p class="value">{{ sub.name_on_memorial }}</p>
+
+                <p class="label">Plot Number</p>
+                <p class="value">{{ sub.plot_no }}</p>
+
+                <p class="label">Booking Date</p>
+                <p class="value">{{ sub.booking_date | date:'mediumDate' }}</p>
+
+                <p class="label">First Cleaning</p>
+                <p class="value">{{ sub.first_cleaning_date | date:'mediumDate' }}</p>
+
+                <p class="label">Second Cleaning</p>
+                <p class="value">{{ sub.second_cleaning_date ? (sub.second_cleaning_date | date:'mediumDate') : 'N/A' }}
+                </p>
+
+                <p class="label">Status</p>
+                <p class="value">{{ sub.status }}</p>
+
+                <p class="label">Amount</p>
+                <p class="value">{{ sub.amount }}</p>
+            </div>
+        </div>
+
+        <div *ngIf="!loading && !activeSubs.length" class="text-center my-3">
+            No active subscriptions found.
+        </div>
+    </div>
+
+<ng-template #changePasswordContent let-modal>
+    <div class="modal-header">
+        <h5 class="modal-title">Change Password</h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword(modal)">
+            <div class="mb-3">
+                <label for="oldPassword" class="form-label">Old Password</label>
+                <input type="password" id="oldPassword" formControlName="oldPassword" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label for="newPassword" class="form-label">New Password</label>
+                <input type="password" id="newPassword" formControlName="newPassword" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label for="confirmPassword" class="form-label">Confirm Password</label>
+                <input type="password" id="confirmPassword" formControlName="confirmPassword" class="form-control">
+            </div>
+            <div class="text-end">
+                <button type="submit" class="edit-btn" [disabled]="passwordForm.invalid">Save</button>
+            </div>
+        </form>
+    </div>
+</ng-template>
+
+<ng-template #addressModal let-modal>
+    <div class="modal-header">
+        <h5 class="modal-title">{{ editAddress ? 'Edit Address' : 'Add Address' }}</h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+        <form [formGroup]="addressForm" (ngSubmit)="saveAddress(modal)">
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" formControlName="Name" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Street</label>
+                <input type="text" formControlName="street" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Town/City</label>
+                <input type="text" formControlName="town_or_city" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Country</label>
+                <input type="text" formControlName="country" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Postcode</label>
+                <input type="text" formControlName="postcode" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Phone</label>
+                <input type="text" formControlName="phone" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" formControlName="email" class="form-control">
+            </div>
+            <div class="text-end">
+                <button type="submit" class="edit-btn" [disabled]="addressForm.invalid">Save</button>
+            </div>
+        </form>
+    </div>
+</ng-template>
+</div>
+      
 </div>

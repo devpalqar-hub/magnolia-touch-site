@@ -38,6 +38,8 @@ export class ProfileComponent implements OnInit {
   orderPage = 1;
   orderLimit = 6;
 
+  showProfileSettings = false;
+
   constructor(
     private service: ProfileService,
     private alertService: AlertService,
@@ -350,5 +352,10 @@ export class ProfileComponent implements OnInit {
     if (last > 1) range.push(last);
     return range;
   }
+
+  editMemorial(slug: string) {
+  this.router.navigate(['/memorial-edit', slug]);
+}
+
 
 }
