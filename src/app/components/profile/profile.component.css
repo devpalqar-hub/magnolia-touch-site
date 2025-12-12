@@ -813,3 +813,117 @@ h5 {
     width: 100%;
   }
 }
+
+/* ===================== Pending Guestbook Button ===================== */
+.pending-btn {
+  width: 100%;
+  margin-top: 1px;
+  margin-bottom: 12px;
+  padding: 10px 0;
+  border-radius: 30px;
+  background: #fff;
+  border: 1px solid #C3A46D;
+  color: #C3A46D;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+  transition: 0.25s ease;
+}
+
+.pending-btn:hover {
+  background: #C3A46D;
+  color: #fff;
+  border-color: #C3A46D;
+}
+
+/* ===================== Guestbook Approval Panel ===================== */
+
+.guestbook-panel {
+  margin-top: 40px;
+  padding: 20px;
+  background: #FFFFFF;
+  border: 1px solid #EDE7DD;
+  border-radius: 14px;
+  box-shadow: 0px 4px 18px rgba(0,0,0,0.05);
+}
+
+.guestbook-panel .gb-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: #654600;
+}
+
+.guestbook-panel .slug {
+  color: #C3A46D;
+  font-weight: 500;
+}
+
+.guestbook-panel .empty {
+  padding: 18px;
+  text-align: center;
+  color: #777;
+  font-size: 14px;
+  border-radius: 10px;
+  background: #faf8f3;
+  border: 1px dashed #d6c9b7;
+}
+
+/* Guestbook Item */
+.gb-item {
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #EDE7DD;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.gb-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.gb-header strong {
+  font-size: 15px;
+  color: #333;
+}
+
+.gb-header .date {
+  font-size: 13px;
+  color: #999;
+}
+
+.gb-meta {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  color: #5D5D5D;
+  margin-bottom: 8px;
+}
+
+.gb-message {
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: #444;
+  line-height: 1.4;
+}
+
+/* Approve Button */
+.approve-btn {
+  background: #C3A46D;
+  border: none;
+  color: white;
+  padding: 8px 18px;
+  border-radius: 30px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.2s ease;
+}
+
+.approve-btn:hover {
+  background: #a88b55;
+}

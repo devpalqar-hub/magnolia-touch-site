@@ -190,8 +190,16 @@
   <!-- ENTRY LIST -->
   <div class="gb-list">
     <div class="gb-entry" *ngFor="let gb of memorial.guestBook">
-      <div class="gb-entry-name">{{ gb.name }}</div>
+      <div class="gb-entry-name">{{ gb.first_name }}</div>
+      <div class="gb-entry-mail">{{ gb.email }}</div>
+      <div class="gb-entry-phone">{{ gb.phone }}</div>
       <div class="gb-entry-message">{{ gb.message }}</div>
+      <button 
+        
+        class="gb-delete-btn" (click)="deleteGuestbookEntry(gb.guestbookitems_id)">
+        🗑 Delete
+      </button>
+
     </div>
   </div>
 
@@ -203,6 +211,20 @@
       placeholder="Your Name" 
       [(ngModel)]="guestName"
     >
+
+    <!-- <input 
+      type="email" 
+      class="gb-input" 
+      placeholder="Email" 
+      [(ngModel)]="guestEmail"
+    > -->
+
+    <!-- <input 
+      type="text" 
+      class="gb-input" 
+      placeholder="Phone" 
+      [(ngModel)]="guestPhone"
+    > -->
 
     <textarea 
       class="gb-textarea" 

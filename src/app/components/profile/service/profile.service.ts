@@ -54,4 +54,19 @@ export class ProfileService {
     return this.http.get(`${this.OrdersUrl}/my-orders`, { params })
   }
 
+
+  downloadQrImage(qrUrl: string, filename: string) {
+  fetch(qrUrl)
+    .then(res => res.blob())
+    .then(blob => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    })
+    .catch(err => console.error('QR download failed:', err));
+}
+
 }

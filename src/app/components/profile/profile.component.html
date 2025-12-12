@@ -35,7 +35,7 @@
 
 <!-- ////MEMORIAL SETTINGS//// -->
 <div *ngIf="!showProfileSettings">
-    <button class="create-btn" routerLink="/memorial">
+    <button class="create-btn" type="button" routerLink="/memorial">
         <span>＋</span> Create New Memorial
       </button>
 
@@ -84,18 +84,23 @@
         </div>
 
         <div class="mem-actions">
-          <!-- View re-uses existing goToMemorial -->
           <button class="view-btn" (click)="goToMemorial(mem.slug)">View</button>
 
-          <!-- Edit / Delete / Download QR: UI only (wire up methods in TS later) -->
-          <button (click)="editMemorial(mem.slug)" class="edit-btn" title="Edit (implement editMemorial in TS)">Edit</button>
-          <img src="/delete-icon.png" class="delete-icon" title="Delete (implement deleteMemorial in TS)">
+          <button (click)="editMemorial(mem.slug)" class="edit-btn" title="Edit">Edit</button>
+          <!-- <img src="/delete-icon.png" class="delete-icon" title="Delete (implement deleteMemorial in TS)"> -->
 
         </div>
 
-        <button class="qr-btn" title="Download QR (implement downloadQr in TS)">
+
+        <button class="pending-btn"
+            (click)="setSelectedMemorial(mem.slug)">
+          View Pending Guestbook Entries
+        </button>
+        
+        <button class="qr-btn" title="Download QR"  (click)="downloadQR(mem.slug)">
           <img src="/qrcode-icon.png" /> Download QR Code
         </button>
+
       </div>
     </div>
   </div>
@@ -115,6 +120,41 @@
 
     <button class="page-nav" [disabled]="page === lastPage" (click)="pageChange(page + 1)">Next</button>
   </nav>
+
+
+  <!-- 🔽 GUESTBOOK APPROVAL PANEL — INSERT HERE 🔽 -->
+  <div class="guestbook-panel" *ngIf="selectedMemorialSlug">
+
+    <h2 class="gb-title">Pending Guestbook Entries for  
+        <span class="slug">{{ selectedMemorialSlug }}</span>
+    </h2>
+
+    <div *ngIf="unapprovedGuestbooks.length === 0" class="empty">
+      No pending guestbook entries.
+    </div>
+
+    <div *ngFor="let gb of unapprovedGuestbooks" class="gb-item">
+
+      <div class="gb-header">
+        <strong>{{ gb.first_name }}</strong>
+        <span class="date">{{ gb.date | date:'medium' }}</span>
+      </div>
+
+      <div class="gb-meta">
+        <span *ngIf="gb.email">📩 {{ gb.email }}</span>
+        <span *ngIf="gb.phone">📞 {{ gb.phone }}</span>
+      </div>
+
+      <p class="gb-message">{{ gb.message }}</p>
+
+      <button class="approve-btn" (click)="approveGuestbook(gb.guestbookitems_id)">
+        ✔ Approve Entry
+      </button>
+
+    </div>
+
+</div>
+<!-- 🔼 END OF GUESTBOOK PANEL 🔼 -->
 
 
   <!-- ORDERS -->
@@ -156,7 +196,8 @@
     </nav>
   </div>
 </div>
-</div>
+
+
 
 <div *ngIf="showProfileSettings">
       <div class="details">
@@ -367,6 +408,5 @@
         </form>
     </div>
 </ng-template>
-</div>
       
 </div>

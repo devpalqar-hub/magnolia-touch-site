@@ -5,13 +5,13 @@ import { AlertService } from '../../shared/alert/service/alert.service';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MemorialService } from '../memorial/service/memorial.service';
 import { ConfirmationService } from '../../shared/confirmation-modal/service/confirmation.service';
 
 @Component({
   selector: 'app-profile',
-  imports: [HeaderComponent, CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [HeaderComponent, CommonModule, ReactiveFormsModule, FormsModule, RouterLink],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
@@ -37,6 +37,15 @@ export class ProfileComponent implements OnInit {
   orderTotal = 0;
   orderPage = 1;
   orderLimit = 6;
+
+  slug?: string;
+  qrUrl?: string;
+
+  // GUESTBOOK // 
+  unapprovedGuestbooks: any[] = [];
+  selectedMemorialSlug: string | null = null;
+  gbPage = 1;
+  gbLimit = 20;
 
   showProfileSettings = false;
 
@@ -340,6 +349,83 @@ export class ProfileComponent implements OnInit {
     this.router.navigate(['/memorial', slug]);
   }
 
+  setSelectedMemorial(slug: string) {
+  this.selectedMemorialSlug = slug;
+
+  this.memorialService.UnApproveGuestBook(slug, 1, 10).subscribe({
+    next: (res: any) => {
+      console.log("UNAPPROVED RESPONSE:", res);
+
+      const items = res?.data?.guestBookItems || [];
+
+      this.unapprovedGuestbooks = items.filter((gb: any) => gb.is_approved === false);
+      setTimeout(() => {
+        const panel = document.querySelector('.guestbook-panel');
+        panel?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    },
+    error: (err) => {
+      console.error("Failed to load unapproved guestbooks", err);
+      this.unapprovedGuestbooks = [];
+    }
+  });
+}
+
+
+
+  loadUnapprovedGuestbooks() {
+  if (!this.selectedMemorialSlug) return;
+
+  this.memorialService.UnApproveGuestBook(
+    this.selectedMemorialSlug,
+    this.gbPage,
+    this.gbLimit
+  )
+  .subscribe({
+    next: (res: any) => {
+      const items = res?.data?.guestBookItems || [];
+      this.unapprovedGuestbooks = items.filter((gb: any) => gb.is_approved === false);
+
+      console.log("Loaded Unapproved Guestbooks:", this.unapprovedGuestbooks);
+    },
+    error: (err) => {
+      console.error("Error loading unapproved guestbooks", err);
+      this.unapprovedGuestbooks = [];
+    }
+  });
+}
+
+
+  approveGuestbook(id: number) {
+    if (!this.selectedMemorialSlug)
+      return;
+
+    this.memorialService.updateGuestBookStatus(this.selectedMemorialSlug, id)
+      .subscribe({
+        next: () => {
+          this.unapprovedGuestbooks = this.unapprovedGuestbooks.filter(
+            gb => gb.guestbookitems_id !== id
+          );
+
+          this.alertService.showAlert({
+            type: "success",
+            message: "Guestbook entry approved!",
+            duration: 4000,
+            autoDismiss: true,
+          })
+        },
+        error: (err) => {
+          console.error("Approve failed", err);
+          this.alertService.showAlert({
+            type: "error",
+            message: "Failed to approve entry.",
+            duration: 4000,
+            autoDismiss: true,
+          })
+        }
+      })
+  }
+
   getDisplayedPages(current: number, last: number): number[] {
     const delta = 2;
     const range: number[] = [];
@@ -356,6 +442,21 @@ export class ProfileComponent implements OnInit {
   editMemorial(slug: string) {
   this.router.navigate(['/memorial-edit', slug]);
 }
+
+downloadQR(slug: string) {
+  this.memorialService.getQrByFilename(slug).subscribe({
+    next: (res: any) => {
+      const qrUrl = res?.data?.url;
+      if (qrUrl) {
+        this.service.downloadQrImage(qrUrl, `memorial-qr-${slug}.png`);
+      }
+    },
+    error: (err) => {
+      console.error("Error fetching QR:", err);
+    }
+  });
+}
+
 
 
 }

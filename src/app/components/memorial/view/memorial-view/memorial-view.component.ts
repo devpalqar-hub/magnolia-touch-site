@@ -3,6 +3,8 @@ import { ActivatedRoute } from '@angular/router';
 import { MemorialService } from '../../../memorial/service/memorial.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AlertService } from '../../../../shared/alert/service/alert.service'; 
+import { ConfirmationService } from '../../../../shared/confirmation-modal/service/confirmation.service';
 
 @Component({
   selector: 'app-memorial-view',
@@ -21,13 +23,19 @@ export class MemorialViewComponent implements OnInit {
   // Guestbook input fields
   guestName: string = '';
   guestMessage: string = '';
+  guestEmail: string = '';
+  guestPhone: string = '';
   addingGuestbook: boolean = false;
   showGuestForm: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
-    private memorialService: MemorialService
+    private memorialService: MemorialService,
+    private alertService: AlertService,
+    private confirmationService: ConfirmationService 
   ) {}
+
+  // isOwner = false;
 
   ngOnInit(): void {
     this.slug = this.route.snapshot.paramMap.get('slug')!;
@@ -52,10 +60,11 @@ export class MemorialViewComponent implements OnInit {
             }
           }
 
+          this.loadApprovedGuestbooks();
+
           // Ensure guestBook exists
-          if (!this.memorial.guestBook) {
-            this.memorial.guestBook = [];
-          }
+        const items = res?.data?.guestBookItems;
+        this.memorial.guestBook = (items || []).filter((gb: any) => gb.is_approved === true);
 
         } else {
           this.errorMsg = "Memorial data not found";
@@ -77,33 +86,76 @@ export class MemorialViewComponent implements OnInit {
 }
 
 
+loadApprovedGuestbooks() {
+
+  if (!this.memorial) return;
+
+  this.memorialService.approveGuestBook(this.slug, 1, 100)
+    .subscribe({
+      next: (res: any) => {
+
+        const items = res?.data?.guestBookItems || [];
+
+        // Store only approved guestbook entries
+        this.memorial.guestBook = items.filter(
+          (gb: any) => gb.is_approved === true
+        );
+
+      },
+      error: (err) => console.error(err)
+    });
+}
+
+
+
 addGuestBookEntry() {
   if (!this.guestName.trim() || !this.guestMessage.trim()) {
     alert("Please enter name and message.");
     return;
   }
 
-  this.addingGuestbook = true;
+  // if (this.guestEmail && !this.guestEmail.includes("@")) {
+  //   alert("Enter a valid email.");
+  //   return;
+  // }
+
+  // if (this.guestPhone && this.guestPhone.length < 7) {
+  //   alert("Enter a valid phone number.");
+  //   return;
+  // }
+
+
+  
 
   const payload = {
     first_name: this.guestName,
     last_name: "",
-    email: "",
-    phone: "",
+    email: this.guestEmail,
+    phone: this.guestPhone,
     message: this.guestMessage
   };
+
+  this.addingGuestbook = true;
 
   this.memorialService.addGuestBook(payload, this.slug).subscribe({
     next: (res: any) => {
 
+      const entry = res.data;
       // Add to UI list
       this.memorial.guestBook.push({
-        name: `${payload.first_name} ${payload.last_name}`.trim(),
-        message: payload.message
+        guestbook_id: entry.guestbookitems_id,
+        first_name: entry.first_name,
+        email: entry.email,
+        phone: entry.phone,
+        message: entry.message,
+        date: entry.date,
+        is_approved: entry.is_approved,
       });
 
       // reset
       this.guestName = '';
+      this.guestEmail = '',
+      this.guestPhone = '',
       this.guestMessage = '';
       this.showGuestForm = false;
       this.addingGuestbook = false;
@@ -115,6 +167,43 @@ addGuestBookEntry() {
     }
   });
 }
+
+async deleteGuestbookEntry(id: number) {
+  const confirmed = await this.confirmationService.confirm({
+    title: 'Delete Guestbook Entry',
+    message: 'Are you sure you want to delete this guestbook entry?',
+    confirmText: 'Delete',
+    cancelText: 'Cancel'
+  });
+
+  if (!confirmed) return;
+
+  this.memorialService.deleteGuestBook(this.slug, id).subscribe({
+    next: () => {
+      // Remove from UI
+      this.memorial.guestBook = this.memorial.guestBook.filter(
+        (gb: any) => gb.guestbookitems_id !== id
+      );
+
+      this.alertService.showAlert({
+            message: 'Guest book entry deleted successfully',
+            type: 'success',
+            autoDismiss: true,
+            duration: 3000
+          });
+    },
+    error: (err) => {
+      console.error("Delete failed:", err);
+      this.alertService.showAlert({
+            message: 'Guest book entry delete failed',
+            type: 'error',
+            autoDismiss: true,
+            duration: 3000
+          });
+    }
+  });
+}
+
 
 
 }

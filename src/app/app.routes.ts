@@ -10,7 +10,6 @@ import { JourneyComponent } from './components/memorial/journey/journey.componen
 import { CreateComponent } from './components/memorial/create/create.component';
 import { SummaryComponent as MemorialSummaryComponent } from './components/memorial/summary/summary.component';
 import { ProfileComponent } from './components/profile/profile.component';
-import { SuccessComponent } from './shared/success/success.component';
 import { FailureComponent } from './shared/failure/failure.component';
 import { DisplayComponent } from './components/memorial/display/display.component';
 import { ForgotpasswordComponent } from './components/forgotpassword/forgotpassword.component';
@@ -43,7 +42,6 @@ export const routes: Routes = [
         import('./components/memorial/memorial-success/memorial-success.component')
          .then(m => m.MemorialSuccessComponent)
     },
-    { path: 'success', component: SuccessComponent },
     { path: 'failed', component: FailureComponent },
     { path: 'page/:id', component: DisplayComponent },
     { path:'memorial/:slug', 

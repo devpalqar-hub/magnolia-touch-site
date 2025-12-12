@@ -45,6 +45,10 @@ export class MemorialService {
     return this.http.get(`${this.BaseUrl}/unapproved-guestmessages?code=${code}&page=${page}&limit=${limit}`)
   }
 
+  deleteGalleryImage() {
+    return this.http.delete(`${environment.apiUrl}/gallery/draft`)
+  }
+
   getAddress() {
     return this.http.get(`${this.UserUrl}/get-user-address`)
   }
@@ -117,9 +121,28 @@ generateQr(finalMemorialUrl: string, filename: string) {
 
 
 getQrByFilename(filename: string) {
-  return this.http.get(`${environment.apiUrl}/qr/?filename=${filename}`,   
+  return this.http.get(`${environment.apiUrl}/qr/${filename}`, {
+    headers: {
+      Authorization: `Bearer ${this.auth.getToken()}`
+    }
+  }  
   )
 }
+
+downloadQrImage(qrUrl: string, filename: string) {
+  fetch(qrUrl)
+    .then(res => res.blob())
+    .then(blob => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    })
+    .catch(err => console.error('QR download failed:', err));
+}
+
 
 updateProfile(slug: string, formData: FormData) {
   return this.http.patch(

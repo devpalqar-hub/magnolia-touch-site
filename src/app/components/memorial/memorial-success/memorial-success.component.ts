@@ -76,6 +76,7 @@ tryFetchQrWithRetry() {
     next: (res: any) => {
       if (res?.data?.url) {
         this.qrUrl = res.data.url;
+        this.loading = false;
         console.log("✔️ QR loaded from server:", this.qrUrl);
       } else {
         console.warn("⚠️ QR response missing url:", res);
@@ -83,6 +84,7 @@ tryFetchQrWithRetry() {
     },
     error: (err) => {
       console.error("❌ Failed to fetch QR:", err);
+      this.loading = false;
     }
   });
 }
@@ -120,12 +122,11 @@ tryFetchQrWithRetry() {
   }
 
   downloadQR() {
-    if (!this.qrUrl) return;
-    const a = document.createElement('a');
-    a.href = this.qrUrl;
-    a.download = `memorial-qr-${this.slug}.png`;
-    a.click();
-  }
+  if (!this.qrUrl || !this.slug) return;
+  this.service.downloadQrImage(this.qrUrl, `memorial-qr-${this.slug}.png`);
+}
+
+
 
   copyLink() {
     if (!this.memorialUrl) return;
