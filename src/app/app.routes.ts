@@ -20,7 +20,6 @@ import { PrivacypolicyComponent } from './shared/privacypolicy/privacypolicy.com
 import { TermsAndConditionsComponent } from './shared/terms-and-conditions/terms-and-conditions.component';
 import { PaymentComponent } from './components/memorial/payment/payment.component';
 
-
 export const routes: Routes = [
     { path: '', redirectTo: 'home', pathMatch: 'full' },
     { path: 'home', component: HomeComponent },
